@@ -140,6 +140,8 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
                 return;
 
             case 'history':
+            case 'lookupBatch':
+            case 'clearHistory':
             case 'batch':
             case 'trackExisting':
             case 'refreshBatch':
@@ -195,11 +197,34 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
             return;
         }
 
-        if ($operation === 'history') {
-            $page = filter_var($request->getUserVar('historyPage'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-            $history = $tracker->paginate($contextId, $page);
-            $history['items'] = $history['items']->map($this->presentBatch(...))->all();
-            $template->assign($history + ['trackingPluginName' => $this->getName()]);
+        if ($operation === 'clearHistory') {
+            try {
+                $this->requirePost($request);
+            } catch (AccessDeniedHttpException | MethodNotAllowedHttpException) {
+                $request->redirect(null, null, null, ['plugin', $this->getName(), 'history'], ['clearRejected' => '1']);
+                return;
+            }
+            $tracker->clearHistory($contextId);
+            $request->redirect(null, null, null, ['plugin', $this->getName(), 'history'], ['historyCleared' => '1']);
+            return;
+        }
+
+        if ($operation === 'history' || $operation === 'lookupBatch') {
+            $isHistory = $operation === 'history';
+            $template->assign([
+                'isHistory' => $isHistory,
+                'trackingPluginName' => $this->getName(),
+            ]);
+            if ($isHistory) {
+                $page = filter_var($request->getUserVar('historyPage'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+                $history = $tracker->paginate($contextId, $page);
+                $history['items'] = $history['items']->map($this->presentBatch(...))->all();
+                $template->assign($history + [
+                    'confirmClear' => $request->getUserVar('confirmClear') === '1',
+                    'clearRejected' => $request->getUserVar('clearRejected') === '1',
+                    'historyCleared' => $request->getUserVar('historyCleared') === '1',
+                ]);
+            }
             $template->display($this->getTemplateResource('history.tpl'));
             return;
         }

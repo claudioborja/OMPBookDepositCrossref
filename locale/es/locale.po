@@ -267,3 +267,24 @@ msgstr "El informe contiene registros procesados y fallidos."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.failed"
 msgstr "El lote falló según el informe de Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.historyTab"
+msgstr "Historial"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.lookupTab"
+msgstr "Consultar lote"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistory"
+msgstr "Vaciar historial"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryConfirmTitle"
+msgstr "¿Vaciar el historial de depósitos?"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryConfirmText"
+msgstr "Se eliminarán los lotes de esta editorial de ambos entornos y se detendrá el seguimiento de los pendientes. Los depósitos ya enviados permanecen en Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.historyCleared"
+msgstr "Se vació el historial de depósitos de esta editorial."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryRejected"
+msgstr "Abre el historial y vuelve a confirmar la limpieza."

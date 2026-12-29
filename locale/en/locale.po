@@ -267,3 +267,24 @@ msgstr "The report contains both processed and failed records."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.failed"
 msgstr "The batch failed according to the Crossref report."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.historyTab"
+msgstr "History"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.lookupTab"
+msgstr "Look up a batch"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistory"
+msgstr "Clear history"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryConfirmTitle"
+msgstr "Clear the deposit history?"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryConfirmText"
+msgstr "This removes the press's batches from both environments and stops tracking pending batches. Deposits already submitted remain in Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.historyCleared"
+msgstr "The press's deposit history has been cleared."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryRejected"
+msgstr "Open the history and confirm the removal again."

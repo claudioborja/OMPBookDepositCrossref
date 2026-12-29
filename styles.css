@@ -147,7 +147,26 @@
     text-align: start;
     vertical-align: top;
 }
-.ompCrossref__trackForm { margin-top: 1rem; }
+.ompCrossref__trackingTabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #ccd5df;
+}
+.ompCrossref__trackingTabs a {
+    padding: .65rem .25rem;
+    border-bottom: .2rem solid transparent;
+    color: #34465c;
+    font-weight: 600;
+    text-decoration: none;
+}
+.ompCrossref__trackingTabs a:hover { text-decoration: underline; }
+.ompCrossref__trackingTabs a[aria-current="page"] { border-bottom-color: #245b80; color: #153c58; }
+.ompCrossref__trackingTabs a:focus-visible { outline: 2px solid #245b80; outline-offset: 2px; }
+.ompCrossref__clearHistory { margin-bottom: 1rem; }
+.ompCrossref__clearHistory h2, .ompCrossref__clearHistory p { margin: 0; }
+.ompCrossref__clearHistory .ompCrossref__dangerButton { color: #9e2318; }
 .ompCrossref__trackForm h2 { margin: 0; }
 .ompCrossref__diagnostics { display: grid; gap: .65rem; list-style: none; padding: 0; }
 .ompCrossref__diagnostics li { padding: .65rem .85rem; background: #fff; border: 1px solid #ccd5df; overflow-wrap: anywhere; }

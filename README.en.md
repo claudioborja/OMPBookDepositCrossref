@@ -12,7 +12,7 @@ Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). With ac
 2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
 3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
-Version [1.3.0.0 for testing](dist/OMPBookDepositCrossref-1.3.0.0.tar.gz) adds deposit history and tracking. Upgrading from the stable [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) release was tested on **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
+Version [1.3.1.0](dist/OMPBookDepositCrossref-1.3.1.0.tar.gz) adds tabs and lets press managers clear deposit history. Deposit tracking was tested on **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
 
 ## Search, select, and export
 
@@ -53,7 +53,9 @@ Direct deposit uses [Crossref HTTPS XML submission](https://www.crossref.org/doc
 
 The history lists the most recent batches first, with 10 per page. Batch details show the environment, Crossref submission ID, success, warning and failure counts, and diagnostic messages by record. The report can include a batch-level error. OMP DOI statuses are managed separately.
 
-When the OMP task scheduler is enabled, the plugin checks pending batches every five minutes, with longer intervals after temporary errors. It uses the [Crossref reporting service](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) and the credentials saved for the batch's environment. After seven days without a final report, you can continue checking with **Refresh status**. To recover a previous plugin submission, use **Look up an earlier batch** and enter its XML filename and the environment it was sent to. Both actions only retrieve reports, even if the connection failed on the original submission.
+When the OMP task scheduler is enabled, the plugin checks pending batches every five minutes, with longer intervals after temporary errors. It uses the [Crossref reporting service](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) and the credentials saved for the batch's environment. After seven days without a final report, you can continue checking with **Refresh status**. To recover a previous plugin submission, open the **Look up a batch** tab and enter its XML filename and the environment it was sent to. Both actions only retrieve reports, even if the connection failed on the original submission.
+
+On the **History** tab, choose **Clear history** and confirm. OMP removes the press's history entries for both environments and stops checking pending batches. Submissions already sent remain in Crossref and can be looked up again by filename.
 
 Installing or upgrading the plugin through OMP creates the history table.
 

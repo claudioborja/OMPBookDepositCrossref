@@ -48,6 +48,11 @@ final class DepositTracker
         ];
     }
 
+    public function clearHistory(int $contextId): void
+    {
+        DB::table(self::TABLE)->where('context_id', $contextId)->delete();
+    }
+
     public function begin(int $contextId, string $batchId, string $environment): void
     {
         DB::table(self::TABLE)->insert([
@@ -107,7 +112,7 @@ final class DepositTracker
         $now = $this->at();
         $lease = $this->at(60);
         $states = $manual ? [...self::PENDING, 'expired'] : self::PENDING;
-        $record = $this->record((int) $batch->context_id, $batch->environment, $batch->batch_id);
+        $record = $this->record((int) $batch->context_id, $batch->environment, $batch->batch_id)->where('id', $batch->id);
         $claim = (clone $record)->whereIn('state', $states)
             ->where(static fn (Builder $q) => $q->whereNull('checking_until')->orWhere('checking_until', '<=', $now));
 
@@ -119,6 +124,10 @@ final class DepositTracker
         }
 
         $batch = $record->first();
+        if (!$batch) {
+            return;
+        }
+
         $result = $this->query($batch, $loginId, $password);
         $update = [
             'attempts' => $batch->attempts + 1,
