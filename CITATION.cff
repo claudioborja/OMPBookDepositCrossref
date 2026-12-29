@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: >-
+  Si utilizas este software, cítalo con los siguientes datos.
+  Con reconocimiento a Jorge Alexander Briceño Carrasquel, de la Editorial Unión
+  Científica (https://orcid.org/0000-0002-0692-1228).
+type: software
+title: OMP Book Deposit Crossref
+authors:
+  - family-names: Borja Saltos
+    given-names: Claudio Xavier
+    affiliation: SOFTECAPPS S.A.S.
+    orcid: "https://orcid.org/0009-0008-6938-9399"
+version: "1.4.0.0"
+date-released: "2026-12-29"
+commit: a63c557bd077b11023c0afdf4841a6b7f1064d5f
+url: "https://github.com/claudioborja/OMPBookDepositCrossref"
+repository-code: "https://github.com/claudioborja/OMPBookDepositCrossref"
+license-url: "https://github.com/claudioborja/OMPBookDepositCrossref/blob/a63c557bd077b11023c0afdf4841a6b7f1064d5f/LICENSE"
+abstract: "Plugin de Open Monograph Press para generar y validar XML Crossref, depositar metadatos de libros y capítulos y consultar el resultado de los envíos."
+keywords:
+  - Open Monograph Press
+  - Crossref
+  - DOI
+  - XML
+  - scholarly books
