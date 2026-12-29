@@ -1,0 +1,49 @@
+.ompCrossref { max-width: 76rem; }
+.ompCrossref--narrow { max-width: 50rem; }
+.ompCrossref__header, .ompCrossref__row, .ompCrossref__actions,
+.ompCrossref__buttons, .ompCrossref__selection {
+    display: flex;
+    align-items: center;
+    gap: .75rem 1rem;
+    flex-wrap: wrap;
+}
+.ompCrossref__header, .ompCrossref__row, .ompCrossref__actions {
+    justify-content: space-between;
+}
+.ompCrossref__header { margin: 0 0 1.25rem; }
+.ompCrossref__header h1 { margin: 0; }
+.ompCrossref__header p { color: #46566a; margin: .4rem 0 0; }
+.ompCrossref__row { padding: .65rem 1rem; }
+.ompCrossref__book { display: flex; align-items: flex-start; gap: .65rem; flex: 1 1 18rem; cursor: pointer; }
+.ompCrossref__book input { margin-top: .3rem; flex-shrink: 0; }
+.ompCrossref__book small { display: block; color: #46566a; margin-top: .2rem; }
+.ompCrossref__actions, .ompCrossref__settings {
+    border: 1px solid #ccd5df;
+    border-radius: .5rem;
+    background: #fff;
+    padding: 1rem;
+}
+.ompCrossref__actions { margin-top: 1rem; }
+.ompCrossref__settings { display: grid; gap: 1rem; }
+.ompCrossref__settings label { display: grid; gap: .35rem; max-width: 28rem; }
+.ompCrossref__settings label input, .ompCrossref__settings label select {
+    min-height: 2.5rem;
+    border: 1px solid #8290a0;
+    border-radius: .25rem;
+    padding: .4rem .6rem;
+    background: #fff;
+    color: #17263b;
+}
+.ompCrossref__note {
+    border-left: 3px solid #24618a;
+    background: #edf5fb;
+    color: #17263b;
+    flex-basis: 100%;
+    margin: 0;
+    padding: .65rem .85rem;
+}
+.ompCrossref__note--live { border-color: #ac6618; background: #fff5e5; }
+.ompCrossref__details { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; margin: 0; }
+.ompCrossref__details dt { font-weight: 600; }
+.ompCrossref__details dd { margin: 0; overflow-wrap: anywhere; }
+.ompCrossref :focus-visible { outline: 2px solid #24618a; outline-offset: 3px; }

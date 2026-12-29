@@ -1,142 +1,47 @@
-# OMPBookDepositCrossref
+# OMP Book Deposit Crossref
 
-Spanish version: README.md
+[Español](README.md)
 
-Import/export plugin for **Open Monograph Press (OMP) 3.4.x and 3.5.x** that generates valid **Crossref 5.4.0** XML for registering book and chapter DOIs.
+Export published books and chapters from Open Monograph Press as Crossref 5.4.0 XML. Download the batch for manual upload or submit it to the Crossref test or production service from OMP.
 
-Developed by **Claudio Borja** at **[SOFTECAPPS S.A.S.](https://softecsa.com)**.
+Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). [GPL v3](LICENSE).
 
-Contact: claudio-borja@hotmail.com, info@softecsa.com
+## Install or update
 
-> Plugin designed for simple, auditable OMP metadata export to Crossref.
+1. Back up the installation and database.
+2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
+3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
-## Quick Navigation
+Version 1.2 targets **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
 
-- [Features](#features)
-- [Reference Schemas](#reference-schemas)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Export Flow](#export-flow)
-- [Requirements](#requirements)
-- [Verified Compatibility](#verified-compatibility)
-- [Plugin Structure](#plugin-structure)
-- [Known Limitations](#known-limitations)
-- [AI Usage in Development](#ai-usage-in-development)
-- [License](#license)
+## Search, select, and export
 
----
+The list requests **10 published books per page, newest record first** from the OMP API and retains the standard OMP search and editorial filters. The selection persists across pages and filters, with a limit of 100 books per batch.
 
-## Features
+**Export XML** validates and downloads the batch. Each selected book must be published, belong to the current press, and have a DOI or at least one chapter with a DOI. Invalid batches show an error before download.
 
-- Generates XML ready to be deposited directly to Crossref using schema 5.4.0.
-- Supports **monographs** (`book_metadata`) and **book series** (`book_series_metadata`) with automatic detection based on the series field in OMP.
-- Automatic `book_type`: `monograph` or `edited_book` depending on the work type configured in OMP.
-- Chapter `content_item` output ordered according to the XSD: `contributors -> titles -> abstract -> component_number -> publication_date -> pages -> doi_data`.
-- Exports per chapter: title, subtitle, JATS abstract with `xml:lang`, pages, publication date, and component number.
-- Book and chapter contributors with: given name, surname, ORCID, and institutional affiliation.
-- Automatic `contributor_role`: `editor` for edited volumes, `author` for monographs.
-- ISBNs from publication formats (print and electronic).
-- Series metadata: title, ISSN, and volume from `seriesPosition`.
-- JATS abstracts generated from database content with HTML stripped.
+The XML supports standalone books, edited volumes, series with an ISSN, and chapters. It includes contributor roles, ORCID, affiliations, JATS abstracts, ISBNs, pages, and book references when available. A series without an ISSN is exported as a standalone book. The [official XSD](https://www.crossref.org/schemas/crossref5.4.0.xsd) is validated locally.
 
-## Reference Schemas
+## Configure direct deposit
 
-The plugin was developed and validated using these official Crossref example files as references:
+The separate **Settings** screen saves the Crossref username and environment for the press. Set the password in the PHP process environment. Use the actual numeric press ID as the suffix.
 
-- `book5.4.0.xml`: https://gitlab.com/crossref/schema/-/blob/master/best-practice-examples/book5.4.0.xml
-- `book_series5.3.0.xml`: https://gitlab.com/crossref/schema/-/blob/master/best-practice-examples/book_series5.3.0.xml
-- Official examples collection: https://gitlab.com/crossref/schema/-/tree/master/best-practice-examples
+| Environment | Example variable for press 1 |
+| --- | --- |
+| Test | `OMP_CROSSREF_TEST_PASSWORD_1` |
+| Production | `OMP_CROSSREF_LIVE_PASSWORD_1` |
 
-The plugin generates **Crossref 5.4.0** XML, using these official examples as practical guidance to cover both monograph and series-based book deposits.
+Set these variables in the protected service configuration and reload PHP. For PHP-FPM, expose the variables to the pool through its `env[]` directive. The settings screen shows whether the password is available for the saved environment. Update the username when switching environments if your accounts differ.
 
----
+When upgrading from the 1.1 direct-deposit branch, configure the new secret on the server and then save the settings screen. Saving clears the legacy password from the active database. Older backups may still contain it. Rotate credentials previously used in that branch.
 
-## Installation
+## Submit and track a batch
 
-1. Copy the `OMPBookDepositCrossref` folder into:
-   ```
-   plugins/importexport/
-   ```
-2. In OMP, go to **Settings -> Plugins -> Installed Plugins** and enable **"OMP Book Deposit Crossref"**, or go directly to **Tools -> Import/Export**.
+1. Configure the test environment first and select the books.
+2. Download XML if you want to inspect the batch before submission.
+3. Choose **Submit to test** or **Submit to production**. Production requires explicit confirmation.
+4. Keep the displayed batch ID. An HTTP 2xx response signals receipt for processing. Confirm registration in the [Crossref submission log](https://www.crossref.org/documentation/register-maintain-records/verify-your-registration/). If the connection fails, look up the batch before retrying.
 
-> No additional dependencies or database migrations are required.
+Direct deposit uses [Crossref HTTPS XML submission](https://www.crossref.org/documentation/register-maintain-records/direct-deposit-xml/https-post/). See [schemas/NOTICE.md](schemas/NOTICE.md) for schema attribution.
 
----
-
-## Usage
-
-1. Log in as a press manager or administrator.
-2. Go to **Tools -> Import/Export -> OMP Book Deposit Crossref**.
-3. Select one or more published books.
-4. Click **Export XML**.
-5. The plugin will download a file named `crossref_books_<timestamp>.xml`, ready to upload to [Crossref Admin](https://doi.crossref.org/).
-
-## Export Flow
-
-```mermaid
-flowchart LR
-    A[Published book in OMP] --> B[Selection in the plugin]
-    B --> C[Crossref 5.4.0 XML generation]
-    C --> D[Technical review]
-    D --> E[Deposit in Crossref Admin]
-```
-
----
-
-## Requirements
-
-| Requirement | Version |
-|---|---|
-| OMP | 3.4.x, 3.5.x |
-| PHP | 8.1+ |
-| Crossref schema | 5.4.0 |
-
-## Verified Compatibility
-
-| OMP | Status |
-|---|---|
-| 3.4.0.8 | Tested |
-| 3.5.0.4 | Tested |
-
----
-
-## Plugin Structure
-
-```
-OMPBookDepositCrossref/
-├── OMPBookDepositCrossrefPlugin.php   # Main plugin logic
-├── index.php                          # OMP entry point
-├── version.xml                        # Plugin version metadata
-├── templates/
-│   └── index.tpl                      # Smarty user interface
-├── README.md                          # Spanish documentation
-├── README.en.md                       # English documentation
-└── dist/
-    └── OMPBookDepositCrossref.tar.gz  # Installable package
-```
-
----
-
-## Known Limitations
-
-- `edition_number` and series DOI are not exported automatically because OMP does not store these fields in the publication/series data model. They can be added manually in the Crossref web form if needed.
-- If a book series in OMP has no ISSN configured, the plugin falls back to `book_metadata` instead of `book_series_metadata`.
-- The `book_series5.3.0.xml` reference is used as structural guidance for series handling, but the final output is deposited in Crossref 5.4.0 format.
-
----
-
-## AI Usage in Development
-
-This project declares the use of AI agents as development support (for example, for writing assistance, code review, and refactoring suggestions).
-
-Architecture decisions, final implementation, and functional validation were reviewed and approved by the maintainer of the project.
-
----
-
-## License
-
-This plugin is distributed under the **GNU General Public License v3.0**, the same license used by Open Monograph Press (OMP).
-
-This means you may use, modify, and redistribute the plugin freely, provided that any derivative version is also distributed under GPL v3.
-
-Full license text: https://www.gnu.org/licenses/gpl-3.0.html
+AI tools assisted with development and technical review.

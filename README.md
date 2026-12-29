@@ -1,139 +1,47 @@
-# OMPBookDepositCrossref
+# OMP Book Deposit Crossref
 
-English version: README.en.md
+[English](README.en.md)
 
-Plugin de importación/exportación para **Open Monograph Press (OMP) 3.4.x y 3.5.x** que genera XML válido en el esquema **Crossref 5.4.0** para registrar DOIs de libros y capítulos.
+Exporta metadatos de libros y capítulos publicados en Open Monograph Press a XML Crossref 5.4.0. Puedes descargar el lote para subirlo manualmente o enviarlo a los entornos de pruebas y producción de Crossref desde OMP.
 
-Desarrollado por **Claudio Borja** en **[SOFTECAPPS S.A.S.](https://softecsa.com)**.
+Desarrollado por Claudio Borja en [SOFTECAPPS S.A.S.](https://softecsa.com). Licencia [GPL v3](LICENSE).
 
-Contacto: claudio-borja@hotmail.com, info@softecsa.com
+## Instalar o actualizar
 
-> Plugin orientado a una exportación simple y validable de metadatos OMP hacia Crossref.
+1. Haz un respaldo de la instalación y la base de datos.
+2. Instala el paquete de `dist/` desde **Configuración → Plugins** o despliega su carpeta `OMPBookDepositCrossref` en `plugins/importexport/`. Si lo actualizas manualmente, registra la versión con el mecanismo de actualización de OMP y verifica que aparezca en **Herramientas → Importar/Exportar**.
+3. Abre **OMP Book Deposit Crossref** como gestor de la editorial o administrador del sitio.
 
-## Navegación rápida
+La versión 1.2 se orienta a OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
 
-- [Características](#características)
-- [Esquemas de referencia](#esquemas-de-referencia)
-- [Instalación](#instalación)
-- [Uso](#uso)
-- [Flujo de exportación](#flujo-de-exportación)
-- [Requisitos](#requisitos)
-- [Compatibilidad verificada](#compatibilidad-verificada)
-- [Estructura del plugin](#estructura-del-plugin)
-- [Limitaciones conocidas](#limitaciones-conocidas)
-- [Uso de IA en el desarrollo](#uso-de-ia-en-el-desarrollo)
-- [Licencia](#licencia)
+## Buscar, seleccionar y exportar
 
----
+El listado solicita **10 libros publicados por página, con el último registro primero** mediante la API de OMP. Conserva el buscador y los filtros editoriales del panel de OMP. La selección se mantiene al cambiar de página o filtro. El contador muestra la selección completa, con un límite de 100 libros por lote.
 
-## Características
+**Exportar XML** valida el lote y lo descarga. El plugin comprueba que cada libro publicado pertenezca a la editorial activa y que tenga DOI propio o al menos un capítulo con DOI. Un lote inválido muestra el error antes de descargarlo.
 
-- Genera XML listo para depositar directamente en Crossref (esquema 5.4.0).
-- Soporta **libros monográficos** (`book_metadata`) y **libros de serie** (`book_series_metadata`) con detección automática según el campo de serie del libro en OMP.
-- `book_type` automático: `monograph` o `edited_book` según el tipo de trabajo configurado en OMP.
-- Capítulos con `content_item` ordenados conforme al XSD: `contributors → titles → abstract → component_number → publication_date → pages → doi_data`.
-- Exporta por capítulo: título, subtítulo, abstract JATS con `xml:lang`, páginas, fecha de publicación, número de componente.
-- Contribuyentes (libro y capítulo) con: nombre, apellido, ORCID, afiliación institucional.
-- `contributor_role` automático: `editor` para volúmenes editados, `author` para monografías.
-- ISBNs desde los formatos de publicación (impreso y electrónico).
-- Metadata de serie: título, ISSN (impreso/electrónico), volumen desde `seriesPosition`.
-- Resumen JATS desde la base de datos con stripeo de HTML.
+El XML incluye monografías, volúmenes colectivos, series con ISSN y capítulos. Cuando existen, incorpora contribuyentes, ORCID, afiliaciones, resúmenes JATS, ISBN, páginas y referencias del libro. Una serie sin ISSN se exporta como libro independiente. El [esquema oficial](https://www.crossref.org/schemas/crossref5.4.0.xsd) se valida localmente.
 
-## Esquemas de referencia
+## Configurar el depósito directo
 
-Durante el desarrollo y validación del plugin se usaron como referencia estos ejemplos oficiales de Crossref:
+La pantalla **Configuración** abre por separado y guarda el usuario y el entorno de Crossref de la editorial. Configura la contraseña en el entorno del proceso PHP, con el ID numérico real de la editorial al final del nombre.
 
-- `book5.4.0.xml`: https://gitlab.com/crossref/schema/-/blob/master/best-practice-examples/book5.4.0.xml
-- `book_series5.3.0.xml`: https://gitlab.com/crossref/schema/-/blob/master/best-practice-examples/book_series5.3.0.xml
-- Colección oficial de ejemplos: https://gitlab.com/crossref/schema/-/tree/master/best-practice-examples
+| Entorno | Variable de entorno para la editorial 1 |
+| --- | --- |
+| Pruebas | `OMP_CROSSREF_TEST_PASSWORD_1` |
+| Producción | `OMP_CROSSREF_LIVE_PASSWORD_1` |
 
-El plugin genera XML en **Crossref 5.4.0**, pero toma como guía práctica estos ejemplos oficiales para cubrir correctamente los casos de monografías y libros pertenecientes a series.
+Define las variables en la configuración protegida del servicio que ejecuta PHP y recarga ese servicio. En PHP-FPM pueden exponerse al pool con su directiva `env[]`. La pantalla de configuración muestra si la contraseña está disponible para el entorno guardado. Si el usuario de Crossref cambia entre entornos, actualízalo al cambiar de entorno.
 
----
+Al migrar desde la rama de depósito directo 1.1, configura primero el secreto en el servidor y luego guarda la pantalla de ajustes. Al guardar se vacía la contraseña heredada en la base activa. El secreto anterior puede seguir en respaldos históricos. Rótalo si utilizaste esa rama con una contraseña real.
 
-## Instalación
+## Enviar y seguir un lote
 
-1. Copiar la carpeta `OMPBookDepositCrossref` dentro de:
-   ```
-   plugins/importexport/
-   ```
-2. Ir a **OMP → Configuración → Plugins → Plugins instalados** y activar **"OMP Book Deposit Crossref"**, o bien ir directamente a **Herramientas → Importar/Exportar**.
+1. Configura primero el entorno de pruebas y selecciona los libros.
+2. Descarga el XML si quieres revisarlo antes del envío.
+3. Usa **Enviar a pruebas** o **Enviar a producción**. Producción requiere marcar la confirmación del lote.
+4. Anota el identificador que muestra el plugin. Una respuesta HTTP 2xx indica recepción para procesamiento. Confirma el registro con el [informe de Crossref](https://www.crossref.org/documentation/register-maintain-records/verify-your-registration/). Si la conexión falla, busca el lote antes de reenviarlo.
 
-> No requiere instalar dependencias adicionales ni migraciones de base de datos.
+El envío usa el [depósito XML por HTTPS de Crossref](https://www.crossref.org/documentation/register-maintain-records/direct-deposit-xml/https-post/). La licencia y procedencia de los esquemas se indican en [schemas/NOTICE.md](schemas/NOTICE.md).
 
----
-
-## Uso
-
-1. Ingresar como administrador/a o gestor/a de la prensa.
-2. Ir a **Herramientas → Importar/Exportar → OMP Book Deposit Crossref**.
-3. Seleccionar uno o más libros publicados.
-4. Hacer clic en **Exportar XML**.
-5. Se descargará el archivo `crossref_books_<timestamp>.xml` listo para subir al [Crossref Admin](https://doi.crossref.org/).
-
-## Flujo de exportación
-
-```mermaid
-flowchart LR
-   A[Libro publicado en OMP] --> B[Seleccion en el plugin]
-   B --> C[Generacion de XML Crossref 5.4.0]
-   C --> D[Revision tecnica]
-   D --> E[Deposito en Crossref Admin]
-```
-
----
-
-## Requisitos
-
-| Requisito | Versión |
-|---|---|
-| OMP | 3.4.x, 3.5.x |
-| PHP | 8.1+ |
-| Crossref schema | 5.4.0 |
-
-## Compatibilidad verificada
-
-| OMP | Estado |
-|---|---|
-| 3.4.0.8 | Probado |
-| 3.5.0.4 | Probado |
-
----
-
-## Estructura del plugin
-
-```
-OMPBookDepositCrossref/
-├── OMPBookDepositCrossrefPlugin.php   # Lógica principal del plugin
-├── index.php                       # Punto de entrada OMP
-├── version.xml                     # Metadatos de versión del plugin
-├── templates/
-│   └── index.tpl                   # Interfaz de usuario (Smarty)
-└── README.md
-```
-
----
-
-## Limitaciones conocidas
-
-- `edition_number` y DOI de la serie no se exportan automáticamente (OMP no almacena estos campos en el modelo de publicación/serie). Se pueden agregar manualmente en el webform de Crossref.
-- Si la serie del libro no tiene ISSN configurado en OMP, el plugin usa `book_metadata` en lugar de `book_series_metadata`.
-- La referencia `book_series5.3.0.xml` se usa como guía estructural para series, pero la salida final del plugin se deposita en formato Crossref 5.4.0.
-
----
-
-## Uso de IA en el desarrollo
-
-Este proyecto declara el uso de agentes de IA como soporte durante el desarrollo (por ejemplo, para asistencia en redacción, revisión de código y propuestas de refactorización).
-
-Las decisiones de arquitectura, implementación final y validación funcional fueron revisadas y aprobadas por el responsable del proyecto.
-
----
-
-## Licencia
-
-Este plugin se distribuye bajo la **GNU General Public License v3.0**, la misma licencia que usa Open Monograph Press (OMP).
-
-Esto significa que puedes usar, modificar y redistribuir este plugin libremente, siempre que cualquier versión derivada se distribuya bajo la misma licencia GPL v3.
-
-Ver texto completo: https://www.gnu.org/licenses/gpl-3.0.html
+El desarrollo y la revisión técnica contaron con apoyo de herramientas de IA.

@@ -21,14 +21,10 @@ msgstr "Export XML"
 msgid "plugins.importexport.OMPBookDepositCrossref.exportButton"
 msgstr "Export Crossref XML"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositTab"
-msgstr "Deposit to Crossref"
 
 msgid "plugins.importexport.OMPBookDepositCrossref.configTab"
 msgstr "Configuration"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configNotice"
-msgstr "Save your Crossref credentials here. They will be pre-filled automatically in the Deposit tab."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.configSaveButton"
 msgstr "Save settings"
@@ -36,20 +32,10 @@ msgstr "Save settings"
 msgid "plugins.importexport.OMPBookDepositCrossref.configSaved"
 msgstr "Settings saved successfully."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configPasswordSaved"
-msgstr "Password saved — leave blank to keep it"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configPasswordEmpty"
-msgstr "Enter password"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configPasswordHint"
-msgstr "Leave the password field empty to keep the currently saved value."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositConfigTitle"
-msgstr "Crossref direct deposit"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositNotice"
-msgstr "Use your Crossref credentials to deposit the selected records directly. Test mode is recommended first."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositEnvironment"
 msgstr "Environment"
@@ -63,59 +49,98 @@ msgstr "Production"
 msgid "plugins.importexport.OMPBookDepositCrossref.depositLoginId"
 msgstr "Crossref login ID"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositLoginPasswd"
-msgstr "Crossref password"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositButton"
-msgstr "Deposit to Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositUsingConfig"
-msgstr "Will deposit using saved credentials: {$loginId} ({$environment} environment)."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
-msgstr "No credentials configured. Go to the Configuration tab first."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials"
-msgstr "Crossref credentials are required."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositCurlUnavailable"
 msgstr "cURL is not available in this PHP environment."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositTempFileError"
-msgstr "Unable to create temporary XML file for deposit."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositConnectionError"
 msgstr "Could not connect to Crossref endpoint."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositSuccess"
-msgstr "Deposit sent successfully. Check Crossref response details below."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositHttpError"
 msgstr "Crossref returned an HTTP error during deposit."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositStatusOk"
-msgstr "Success"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositStatusError"
-msgstr "Error"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultTitle"
-msgstr "Crossref Deposit Result"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultStatus"
-msgstr "Status"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultMessage"
-msgstr "Message"
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositResultEnvironment"
 msgstr "Environment"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultEndpoint"
-msgstr "Endpoint"
+msgid "plugins.importexport.OMPBookDepositCrossref.selectBooks"
+msgstr "Select the published books to include in the batch. Search, filter, and change pages while keeping your selection."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultHttpStatus"
-msgstr "HTTP status"
+msgid "plugins.importexport.OMPBookDepositCrossref.selectedCount"
+msgstr "books selected"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultResponse"
-msgstr "Raw response"
+msgid "plugins.importexport.OMPBookDepositCrossref.clearSelection"
+msgstr "Clear selection"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositLive"
+msgstr "Submit to production"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositTest"
+msgstr "Submit to test"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.confirmLive"
+msgstr "I confirm submission of this batch to the Crossref production environment."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.configOverview"
+msgstr "Choose the Crossref environment and username for this press."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.backToBooks"
+msgstr "Back to books"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretFound"
+msgstr "Password available on the server for {$environment}."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretMissing"
+msgstr "The password for {$environment} still needs to be configured on the server."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.batchId"
+msgstr "Batch ID"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.submissionId"
+msgstr "Crossref submission ID"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.selectionRequired"
+msgstr "Select between 1 and {$limit} books to continue."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidSelection"
+msgstr "The selection contains an invalid book ID."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.bookUnavailable"
+msgstr "Book {$id} is unpublished or belongs to another press."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.bookWithoutDoi"
+msgstr "Book {$id} and its chapters have no DOI. Remove it from the batch or assign a DOI."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidXml"
+msgstr "The batch does not conform to the Crossref 5.4.0 schema. {$detail}"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.duplicateDoi"
+msgstr "DOI {$doi} occurs more than once in the batch."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.confirmEnvironment"
+msgstr "Select the batch again and confirm the current environment before submitting."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositQueued"
+msgstr "Crossref received the batch for processing. Check the submission log for the final registration result."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositUncertain"
+msgstr "Receipt could not be confirmed. Look up the batch ID in Crossref before resubmitting."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
+msgstr "Configure the username and environment password to enable direct submission."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials"
+msgstr "The Crossref username or password is missing for this environment."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositResultTitle"
+msgstr "Batch result"

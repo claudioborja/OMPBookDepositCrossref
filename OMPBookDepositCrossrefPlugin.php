@@ -2,7 +2,14 @@
 
 namespace APP\plugins\importexport\OMPBookDepositCrossref;
 
+use APP\components\listPanels\SubmissionsListPanel;
+use APP\facades\Repo;
 use PKP\plugins\ImportExportPlugin;
+use PKP\submission\PKPSubmission;
+
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use PKP\core\PKPApplication;
 use APP\template\TemplateManager;
 
@@ -40,103 +47,129 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         return __('plugins.importexport.OMPBookDepositCrossref.description');
     }
 
-    /**
-     * @see ImportExportPlugin::display()
-     * Aquí programaremos la vista gráfica que tendrás en OMP
-     */
+    private const MAX_BOOKS = 100;
+    private const TRANSLATION = 'plugins.importexport.OMPBookDepositCrossref.';
+
     public function display($args, $request)
     {
         parent::display($args, $request);
-        $templateMgr = TemplateManager::getManager($request);
+        $template = TemplateManager::getManager($request);
         $context = $request->getContext();
-        
-        $opType = array_shift($args);
-        
-        switch ($opType) {
-            case 'index':
+        if (!$context) {
+            throw new NotFoundHttpException();
+        }
+
+        $operation = array_shift($args);
+        $contextId = (int) $context->getId();
+        $environment = $this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test';
+        $loginId = (string) $this->getSetting($contextId, 'crossrefLoginId');
+        $assetUrl = $request->getBaseUrl() . '/' . $this->getPluginPath();
+        $template->addStyleSheet('ompBookDepositCrossref', $assetUrl . '/styles.css', ['contexts' => ['backend']]);
+        $template->assign([
+            'savedEnvironment' => $environment,
+            'savedLoginId' => $loginId,
+            'passwordConfigured' => $this->getPassword($contextId, $environment) !== '',
+            'settingsSaved' => $request->getUserVar('settingsSaved') === '1',
+            'maxBooks' => self::MAX_BOOKS,
+        ]);
+
+        switch ($operation) {
+            case null:
             case '':
-                $apiUrl = $request->getDispatcher()->url($request, \PKP\core\PKPApplication::ROUTE_API, $context->getPath(), 'submissions');
-                $submissionsListPanel = new \APP\components\listPanels\SubmissionsListPanel(
-                    'submissions',
-                    __('common.publications'),
-                    [
-                        'apiUrl' => $apiUrl,
-                        'count' => 100,
-                        'getParams' => ['status' => 3], // Solo publicados
-                        'lazyLoad' => true,
-                    ]
-                );
-                $submissionsConfig = $submissionsListPanel->getConfig();
-                if (isset($submissionsConfig['filters'])) {
-                    $submissionsConfig['filters'] = array_slice($submissionsConfig['filters'], 1);
-                }
-                
-                $templateMgr->setState([
-                    'components' => [
-                        'submissions' => $submissionsConfig,
+            case 'index':
+                $apiUrl = $request->getDispatcher()->url($request, PKPApplication::ROUTE_API, $context->getPath(), '_submissions');
+                $panel = new SubmissionsListPanel('submissions', __('common.publications'), [
+                    'apiUrl' => $apiUrl,
+                    'count' => 10,
+                    'getParams' => [
+                        'status' => PKPSubmission::STATUS_PUBLISHED,
+                        'orderBy' => 'id',
+                        'orderDirection' => 'DESC',
                     ],
+                    'lazyLoad' => true,
                 ]);
-                $templateMgr->assign([
-                    'pageComponent' => 'ImportExportPage',
-                    'savedEnvironment' => $this->getSetting($context->getId(), 'crossrefEnvironment') ?: 'test',
-                    'savedLoginId'     => $this->getSetting($context->getId(), 'crossrefLoginId') ?: '',
-                    'savedLoginPasswd' => $this->getSetting($context->getId(), 'crossrefLoginPasswd') ?: '',
-                    'settingsSaved'    => (bool) $request->getUserVar('settingsSaved'),
-                ]);
-                $templateMgr->display($this->getTemplateResource('index.tpl'));
-                break;
-                
-            case 'exportSubmissionsBounce':
-                // Aquí engancharemos la logica de generacion XML
-                $selectedSubmissions = (array) $request->getUserVar('selectedSubmissions');
-                if (empty($selectedSubmissions)) {
-                    $request->redirect(null, null, null, ['plugin', $this->getName()]);
+                $config = $panel->getConfig();
+                $config['allowSubmissions'] = false;
+                if (isset($config['filters'])) {
+                    $config['filters'] = array_slice($config['filters'], 1);
                 }
-                
-                $this->exportSubmissions($selectedSubmissions, $context, $request);
-                break;
+                $template->setState(['components' => ['submissions' => $config]]);
+                $template->assign('pageComponent', 'ImportExportPage');
+                $template->display($this->getTemplateResource('index.tpl'));
+                return;
 
-            case 'depositSubmissionsBounce':
-                $selectedSubmissions = (array) $request->getUserVar('selectedSubmissions');
-                if (empty($selectedSubmissions)) {
-                    $request->redirect(null, null, null, ['plugin', $this->getName()]);
-                }
-
-                $this->depositSubmissions($selectedSubmissions, $context, $request);
-                break;
+            case 'settings':
+                $template->display($this->getTemplateResource('settings.tpl'));
+                return;
 
             case 'saveSettingsBounce':
+                $this->requirePost($request);
                 $this->saveSettings($context, $request);
-                $request->redirect(null, null, null, ['plugin', $this->getName()], ['settingsSaved' => 1]);
-                break;
+                $request->redirect(null, null, null, ['plugin', $this->getName(), 'settings'], ['settingsSaved' => 1]);
+                return;
+
+            case 'exportSubmissionsBounce':
+            case 'depositSubmissionsBounce':
+                $this->requirePost($request);
+                try {
+                    $ids = $this->readSelection($request->getUserVar('selectedSubmissions'));
+                    if ($operation === 'exportSubmissionsBounce') {
+                        $this->exportSubmissions($ids, $context, $request);
+                    } else {
+                        $this->depositSubmissions($ids, $context, $request);
+                    }
+                } catch (\DomainException $error) {
+                    http_response_code(422);
+                    $this->renderResult($template, ['message' => $error->getMessage()]);
+                }
+                return;
 
             default:
-                $dispatcher = $request->getDispatcher();
-                $dispatcher->handle404();
-                break;
+                throw new NotFoundHttpException();
         }
     }
 
-    /**
-     * Lógica de generación de XML para Libros y Capítulos
-     */
-    protected function exportSubmissions($submissionIds, $context, $request)
+    private function requirePost($request): void
     {
-        $xml = $this->buildCrossrefBatchXml($submissionIds, $context, $request);
-        $this->outputXmlDownload($xml);
+        if (!$request->isPost()) {
+            throw new MethodNotAllowedHttpException(['POST']);
+        }
+        if (!$request->checkCSRF()) {
+            throw new AccessDeniedHttpException();
+        }
     }
 
-    /**
-     * Build Crossref XML body for selected submissions.
-     */
+    private function readSelection($values): array
+    {
+        if (!is_array($values) || !$values || count($values) > self::MAX_BOOKS) {
+            throw new \DomainException(__(self::TRANSLATION . 'selectionRequired', ['limit' => self::MAX_BOOKS]));
+        }
+        $ids = [];
+        foreach ($values as $value) {
+            if ((!is_int($value) && !is_string($value)) || !filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+                throw new \DomainException(__(self::TRANSLATION . 'invalidSelection'));
+            }
+            $ids[] = (int) $value;
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    protected function exportSubmissions($submissionIds, $context, $request)
+    {
+        $batch = $this->buildCrossrefBatchXml($submissionIds, $context, $request);
+        $this->outputXmlDownload($batch);
+    }
+
     protected function buildCrossrefBatchXml($submissionIds, $context, $request)
     {
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
         $xml .= "<doi_batch version=\"5.4.0\" xmlns=\"http://www.crossref.org/schema/5.4.0\" xmlns:jats=\"http://www.ncbi.nlm.nih.gov/JATS1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.crossref.org/schema/5.4.0 https://www.crossref.org/schemas/crossref5.4.0.xsd\">\n";
 
         $xml .= "  <head>\n";
-        $timestamp = date('YmdHis') . str_pad(rand(0, 999), 3, '0', STR_PAD_LEFT);
-        $xml .= "    <doi_batch_id>omp_" . $timestamp . "</doi_batch_id>\n";
+        $timestamp = gmdate('YmdHis') . str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $batchId = 'omp_' . $timestamp;
+        $xml .= "    <doi_batch_id>" . $batchId . "</doi_batch_id>\n";
         $xml .= "    <timestamp>" . $timestamp . "</timestamp>\n";
         $xml .= "    <depositor>\n";
         $depositorName = $context->getData('publisherInstitution') ?: $context->getLocalizedName();
@@ -150,11 +183,12 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $chapterDao = \PKP\db\DAORegistry::getDAO('ChapterDAO');
 
         foreach ($submissionIds as $submissionId) {
-            $submission = \APP\facades\Repo::submission()->get((int)$submissionId);
-            if (!$submission) continue;
-
-            $publication = $submission->getCurrentPublication();
-            if (!$publication) continue;
+            $submission = Repo::submission()->get($submissionId, (int) $context->getId());
+            $publication = $submission?->getCurrentPublication();
+            if (!$publication || (int) $submission->getData('status') !== PKPSubmission::STATUS_PUBLISHED
+                || (int) $publication->getData('status') !== PKPSubmission::STATUS_PUBLISHED) {
+                throw new \DomainException(__(self::TRANSLATION . 'bookUnavailable', ['id' => $submissionId]));
+            }
 
             $datePublished = $publication->getData('datePublished');
             $bookDoi = trim((string) $publication->getDoi());
@@ -169,9 +203,8 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 }
             }
 
-            // Export only records that have at least one DOI to register.
             if ($bookDoi === '' && !$hasChapterDoi) {
-                continue;
+                throw new \DomainException(__(self::TRANSLATION . 'bookWithoutDoi', ['id' => $submissionId]));
             }
 
             $publicationLocale = $publication->getData('locale') ?: $context->getPrimaryLocale();
@@ -181,7 +214,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             $seriesId = $publication->getData('seriesId');
             $series = null;
             if ($seriesId) {
-                $series = \APP\facades\Repo::section()->get((int) $seriesId);
+                $series = \APP\facades\Repo::section()->get((int) $seriesId, (int) $context->getId());
                 if ($series && !$series->getOnlineISSN() && !$series->getPrintISSN()) {
                     $series = null; // ISSN required for series_metadata — fall back to book_metadata
                 }
@@ -258,11 +291,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 $xml .= "        </doi_data>\n";
             }
 
-            // Book citations (from DB: parsed citations table and/or citationsRaw)
-            // citation_list is only valid in book_metadata, not book_series_metadata.
-            if (!$series) {
-                $xml .= $this->buildCitationListXmlForPublication($publication, '        ');
-            }
+            $xml .= $this->buildCitationListXmlForPublication($publication, '        ');
 
             if ($series) {
                 $xml .= "      </book_series_metadata>\n";
@@ -327,174 +356,142 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $xml .= "  </body>\n";
         $xml .= "</doi_batch>\n";
 
-        return $xml;
+        $this->validateXml($xml);
+
+        return ['id' => $batchId, 'xml' => $xml];
     }
 
-    /**
-     * Output generated XML as a downloadable file.
-     */
-    protected function outputXmlDownload($xml)
+    private function validateXml(string $xml): void
     {
-        header('Content-Type: application/xml');
-        header('Content-Disposition: attachment; filename="crossref_books_'.time().'.xml"');
-        header('Cache-Control: public');
+        $previous = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+        try {
+            $document = new \DOMDocument();
+            if (!$document->loadXML($xml, LIBXML_NONET)
+                || !$document->schemaValidate(__DIR__ . '/schemas/crossref5.4.0.xsd')) {
+                $errors = libxml_get_errors();
+                $detail = $errors ? trim($errors[0]->message) : '';
+                throw new \DomainException(__(self::TRANSLATION . 'invalidXml', ['detail' => $detail]));
+            }
 
-        echo $xml;
-        exit;
-    }
-
-    /**
-     * Persist Crossref credentials and environment in plugin settings.
-     */
-    protected function saveSettings($context, $request)
-    {
-        $environment = $request->getUserVar('crossrefEnvironment') === 'live' ? 'live' : 'test';
-        $loginId     = trim((string) $request->getUserVar('crossrefLoginId'));
-        $loginPasswd = trim((string) $request->getUserVar('crossrefLoginPasswd'));
-
-        $this->updateSetting($context->getId(), 'crossrefEnvironment', $environment, 'string');
-        $this->updateSetting($context->getId(), 'crossrefLoginId', $loginId, 'string');
-
-        // Only overwrite stored password when user actively sends a new non-empty value.
-        if ($loginPasswd !== '') {
-            $this->updateSetting($context->getId(), 'crossrefLoginPasswd', $loginPasswd, 'string');
+            $xpath = new \DOMXPath($document);
+            $xpath->registerNamespace('cr', 'http://www.crossref.org/schema/5.4.0');
+            $seen = [];
+            foreach ($xpath->query('//cr:doi_data/cr:doi') as $doi) {
+                $value = strtolower($doi->textContent);
+                if (isset($seen[$value])) {
+                    throw new \DomainException(__(self::TRANSLATION . 'duplicateDoi', ['doi' => $doi->textContent]));
+                }
+                $seen[$value] = true;
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
         }
     }
 
-    /**
-     * Deposit selected submissions directly to Crossref.
-     */
-    protected function depositSubmissions($submissionIds, $context, $request)
+    private function outputXmlDownload(array $batch): void
     {
-        $environment = (string) $this->getSetting($context->getId(), 'crossrefEnvironment') ?: 'test';
-        $loginId     = trim((string) $this->getSetting($context->getId(), 'crossrefLoginId'));
-        $loginPasswd = trim((string) $this->getSetting($context->getId(), 'crossrefLoginPasswd'));
-
-        if ($loginId === '' || $loginPasswd === '') {
-            $this->renderDepositResult([
-                'ok' => false,
-                'message' => __('plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials'),
-                'environment' => $environment,
-                'endpoint' => '',
-                'httpStatus' => null,
-                'responseBody' => '',
-            ]);
-        }
-
-        $xml = $this->buildCrossrefBatchXml($submissionIds, $context, $request);
-        $result = $this->depositToCrossref($xml, $loginId, $loginPasswd, $environment);
-        $this->renderDepositResult($result);
+        header('Content-Type: application/xml; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="crossref_books_' . $batch['id'] . '.xml"');
+        header('Cache-Control: no-store');
+        echo $batch['xml'];
     }
 
-    /**
-     * Perform Crossref deposit using servlet endpoint.
-     */
-    protected function depositToCrossref($xml, $loginId, $loginPasswd, $environment = 'test')
+    private function getPassword(int $contextId, string $environment): string
     {
-        $endpoint = ($environment === 'live')
+        $name = 'OMP_CROSSREF_' . strtoupper($environment) . '_PASSWORD_' . $contextId;
+        $password = getenv($name);
+        return $password === false ? '' : $password;
+    }
+
+    private function saveSettings($context, $request): void
+    {
+        $environment = $request->getUserVar('crossrefEnvironment');
+        $loginId = $request->getUserVar('crossrefLoginId');
+        if (!in_array($environment, ['test', 'live'], true) || !is_string($loginId) || strlen($loginId) > 255) {
+            throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException();
+        }
+
+        $contextId = (int) $context->getId();
+        $this->updateSetting($contextId, 'crossrefEnvironment', $environment, 'string');
+        $this->updateSetting($contextId, 'crossrefLoginId', trim($loginId), 'string');
+        // Remove the legacy password after the administrator saves the new setup.
+        if ($this->getSetting($contextId, 'crossrefLoginPasswd') !== null) {
+            $this->updateSetting($contextId, 'crossrefLoginPasswd', '', 'string');
+        }
+    }
+
+    private function depositSubmissions(array $submissionIds, $context, $request): void
+    {
+        $contextId = (int) $context->getId();
+        $environment = $this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test';
+        $loginId = trim((string) $this->getSetting($contextId, 'crossrefLoginId'));
+        $password = $this->getPassword($contextId, $environment);
+        if ($loginId === '' || $password === '') {
+            throw new \DomainException(__(self::TRANSLATION . 'depositMissingCredentials'));
+        }
+        if ($request->getUserVar('depositEnvironment') !== $environment
+            || ($environment === 'live' && $request->getUserVar('confirmLive') !== '1')) {
+            throw new \DomainException(__(self::TRANSLATION . 'confirmEnvironment'));
+        }
+
+        $batch = $this->buildCrossrefBatchXml($submissionIds, $context, $request);
+        $result = $this->sendBatch($batch, $loginId, $password, $environment);
+        $this->renderResult(TemplateManager::getManager($request), $result);
+    }
+
+    protected function sendBatch(array $batch, string $loginId, string $password, string $environment): array
+    {
+        if (!function_exists('curl_init')) {
+            throw new \DomainException(__(self::TRANSLATION . 'depositCurlUnavailable'));
+        }
+        $endpoint = $environment === 'live'
             ? 'https://doi.crossref.org/servlet/deposit'
             : 'https://test.crossref.org/servlet/deposit';
 
-        if (!function_exists('curl_init')) {
-            return [
-                'ok' => false,
-                'message' => __('plugins.importexport.OMPBookDepositCrossref.depositCurlUnavailable'),
-                'environment' => $environment,
-                'endpoint' => $endpoint,
-                'httpStatus' => null,
-                'responseBody' => '',
-            ];
+        $curl = curl_init($endpoint);
+        if ($curl === false) {
+            throw new \DomainException(__(self::TRANSLATION . 'depositConnectionError'));
         }
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => [
+                'operation' => 'doMDUpload',
+                'login_id' => $loginId,
+                'login_passwd' => $password,
+                'fname' => new \CURLStringFile($batch['xml'], $batch['id'] . '.xml', 'application/xml'),
+            ],
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 45,
+        ]);
+        $response = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        unset($curl);
 
-        $tempFile = tempnam(sys_get_temp_dir(), 'crossref_');
-        if ($tempFile === false) {
-            return [
-                'ok' => false,
-                'message' => __('plugins.importexport.OMPBookDepositCrossref.depositTempFileError'),
-                'environment' => $environment,
-                'endpoint' => $endpoint,
-                'httpStatus' => null,
-                'responseBody' => '',
-            ];
+        $submissionId = null;
+        if (is_string($response) && preg_match('/submission\s*(?:id|identifier)\s*[:=#]\s*(\d+)/i', strip_tags($response), $match)) {
+            $submissionId = $match[1];
         }
-
-        file_put_contents($tempFile, $xml);
-
-        $postFields = [
-            'operation' => 'doMDUpload',
-            'login_id' => $loginId,
-            'login_passwd' => $loginPasswd,
-            'fname' => new \CURLFile($tempFile, 'application/xml', 'crossref_books_' . time() . '.xml'),
-        ];
-
-        $ch = curl_init($endpoint);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 90);
-
-        $responseBody = curl_exec($ch);
-        $curlError = curl_error($ch);
-        $httpStatus = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        @unlink($tempFile);
-
-        if ($responseBody === false) {
-            return [
-                'ok' => false,
-                'message' => __('plugins.importexport.OMPBookDepositCrossref.depositConnectionError') . ' ' . $curlError,
-                'environment' => $environment,
-                'endpoint' => $endpoint,
-                'httpStatus' => $httpStatus ?: null,
-                'responseBody' => '',
-            ];
-        }
+        $message = $response === false
+            ? 'depositUncertain'
+            : ($status >= 200 && $status < 300 ? 'depositQueued' : 'depositHttpError');
 
         return [
-            'ok' => ($httpStatus >= 200 && $httpStatus < 300),
-            'message' => ($httpStatus >= 200 && $httpStatus < 300)
-                ? __('plugins.importexport.OMPBookDepositCrossref.depositSuccess')
-                : __('plugins.importexport.OMPBookDepositCrossref.depositHttpError'),
+            'message' => __(self::TRANSLATION . $message),
             'environment' => $environment,
-            'endpoint' => $endpoint,
-            'httpStatus' => $httpStatus,
-            'responseBody' => (string) $responseBody,
+            'batchId' => $batch['id'],
+            'status' => $status ?: null,
+            'submissionId' => $submissionId,
         ];
     }
 
-    /**
-     * Render a simple result page after Crossref deposit.
-     */
-    protected function renderDepositResult($result)
+    private function renderResult($template, array $result): void
     {
-        header('Content-Type: text/html; charset=UTF-8');
-
-        $statusLabel = $result['ok']
-            ? __('plugins.importexport.OMPBookDepositCrossref.depositStatusOk')
-            : __('plugins.importexport.OMPBookDepositCrossref.depositStatusError');
-
-        $responseBody = $this->xmlEscape((string) $result['responseBody']);
-        $message = $this->xmlEscape((string) $result['message']);
-        $environment = $this->xmlEscape((string) $result['environment']);
-        $endpoint = $this->xmlEscape((string) $result['endpoint']);
-        $httpStatus = isset($result['httpStatus']) && $result['httpStatus'] !== null
-            ? (string) ((int) $result['httpStatus'])
-            : '-';
-
-        echo '<!doctype html><html><head><meta charset="UTF-8"><title>'
-            . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultTitle'))
-            . '</title></head><body style="font-family: sans-serif; margin: 24px;">';
-        echo '<h2>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultTitle')) . '</h2>';
-        echo '<p><strong>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultStatus')) . ':</strong> ' . $this->xmlEscape($statusLabel) . '</p>';
-        echo '<p><strong>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultMessage')) . ':</strong> ' . $message . '</p>';
-        echo '<p><strong>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultEnvironment')) . ':</strong> ' . $environment . '</p>';
-        echo '<p><strong>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultEndpoint')) . ':</strong> ' . $endpoint . '</p>';
-        echo '<p><strong>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultHttpStatus')) . ':</strong> ' . $this->xmlEscape($httpStatus) . '</p>';
-        echo '<h3>' . $this->xmlEscape(__('plugins.importexport.OMPBookDepositCrossref.depositResultResponse')) . '</h3>';
-        echo '<pre style="padding: 12px; border: 1px solid #ccc; background: #f8f8f8; white-space: pre-wrap;">' . $responseBody . '</pre>';
-        echo '</body></html>';
-        exit;
+        header('Cache-Control: no-store');
+        $template->assign('result', $result);
+        $template->display($this->getTemplateResource('result.tpl'));
     }
 
     /**
@@ -502,7 +499,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
      */
     protected function xmlEscape($value)
     {
-        return htmlspecialchars((string) $value, ENT_COMPAT | ENT_XML1, 'UTF-8');
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8');
     }
 
     /**
@@ -518,7 +515,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $locale = str_replace('-', '_', $locale);
         $parts = explode('_', $locale);
         $language = strtolower($parts[0]);
-        return $language ?: 'en';
+        return preg_match('/^[a-z]{2,3}$/D', $language) ? $language : 'en';
     }
 
     /**
@@ -540,6 +537,12 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             $surname = trim((string) $author->getLocalizedFamilyName());
             if ($givenName === '' && $surname === '') {
                 continue;
+            }
+
+            // Crossref requires a surname. A single name belongs in that field.
+            if ($surname === '') {
+                $surname = $givenName;
+                $givenName = '';
             }
 
             $contributorsXml .= "{$indent}  <person_name sequence=\"{$sequence}\" contributor_role=\"{$role}\">\n";
@@ -651,7 +654,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         }
 
         // Remove common prefixes like "pp." or "p." when present.
-        $firstSegment = preg_replace('/^[[:alpha:]]+[:.]?\s*/u', '', $firstSegment);
+        $firstSegment = preg_replace('/^(?:pp?|p[a?]gs?)\.?\s+(?=\d|[ivxlcdm])/iu', '', $firstSegment);
         $firstPage = '';
         $lastPage = '';
 
@@ -701,10 +704,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                     continue;
                 }
 
-                $onixCode = trim((string) $identificationCode->getCode());
-                $onixName = strtolower(trim((string) $identificationCode->getNameForONIXCode()));
-                $isIsbn = strpos($onixName, 'isbn') !== false || in_array($onixCode, ['02', '15'], true);
-                if (!$isIsbn) {
+                $onixCode = str_pad(trim((string) $identificationCode->getCode()), 2, '0', STR_PAD_LEFT);
+                // ONIX List 5 assigns 02 to ISBN-10 and 15 to ISBN-13.
+                if (!in_array($onixCode, ['02', '15'], true)) {
                     continue;
                 }
 

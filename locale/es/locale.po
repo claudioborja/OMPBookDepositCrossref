@@ -21,14 +21,10 @@ msgstr "Exportar XML"
 msgid "plugins.importexport.OMPBookDepositCrossref.exportButton"
 msgstr "Exportar XML Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositTab"
-msgstr "Depositar en Crossref"
 
 msgid "plugins.importexport.OMPBookDepositCrossref.configTab"
 msgstr "Configuracion"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configNotice"
-msgstr "Guarda tus credenciales de Crossref aqui. Se completaran automaticamente en la pestana de deposito."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.configSaveButton"
 msgstr "Guardar configuracion"
@@ -36,20 +32,10 @@ msgstr "Guardar configuracion"
 msgid "plugins.importexport.OMPBookDepositCrossref.configSaved"
 msgstr "Configuracion guardada correctamente."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configPasswordSaved"
-msgstr "Contrasena guardada — dejar en blanco para mantenerla"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configPasswordEmpty"
-msgstr "Ingresar contrasena"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.configPasswordHint"
-msgstr "Deja el campo de contrasena vacio para conservar el valor guardado."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositConfigTitle"
-msgstr "Deposito directo a Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositNotice"
-msgstr "Usa tus credenciales de Crossref para depositar los registros seleccionados directamente. Se recomienda probar primero en entorno de prueba."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositEnvironment"
 msgstr "Entorno"
@@ -63,59 +49,98 @@ msgstr "Produccion"
 msgid "plugins.importexport.OMPBookDepositCrossref.depositLoginId"
 msgstr "Login ID de Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositLoginPasswd"
-msgstr "Contrasena de Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositButton"
-msgstr "Depositar en Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositUsingConfig"
-msgstr "Se depositara usando las credenciales guardadas: {$loginId} (entorno: {$environment})."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
-msgstr "No hay credenciales configuradas. Ve primero a la pestana Configuracion."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials"
-msgstr "Las credenciales de Crossref son obligatorias."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositCurlUnavailable"
 msgstr "cURL no esta disponible en este entorno PHP."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositTempFileError"
-msgstr "No fue posible crear el archivo XML temporal para el deposito."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositConnectionError"
 msgstr "No se pudo conectar al endpoint de Crossref."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositSuccess"
-msgstr "Deposito enviado correctamente. Revisa la respuesta de Crossref debajo."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositHttpError"
 msgstr "Crossref devolvio un error HTTP durante el deposito."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositStatusOk"
-msgstr "Exito"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositStatusError"
-msgstr "Error"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultTitle"
-msgstr "Resultado del deposito en Crossref"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultStatus"
-msgstr "Estado"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultMessage"
-msgstr "Mensaje"
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositResultEnvironment"
 msgstr "Entorno"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultEndpoint"
-msgstr "Endpoint"
+msgid "plugins.importexport.OMPBookDepositCrossref.selectBooks"
+msgstr "Selecciona los libros publicados que quieres incluir en el lote. Puedes buscar, filtrar y cambiar de página sin perder la selección."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultHttpStatus"
-msgstr "Estado HTTP"
+msgid "plugins.importexport.OMPBookDepositCrossref.selectedCount"
+msgstr "libros seleccionados"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositResultResponse"
-msgstr "Respuesta cruda"
+msgid "plugins.importexport.OMPBookDepositCrossref.clearSelection"
+msgstr "Limpiar selección"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositLive"
+msgstr "Enviar a producción"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositTest"
+msgstr "Enviar a pruebas"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.confirmLive"
+msgstr "Confirmo el envío de este lote al entorno de producción de Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.configOverview"
+msgstr "Elige el entorno y el usuario de Crossref para esta editorial."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.backToBooks"
+msgstr "Volver a los libros"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretFound"
+msgstr "Contraseña disponible en el servidor para {$environment}."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretMissing"
+msgstr "Falta configurar la contraseña en el servidor para {$environment}."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.batchId"
+msgstr "Identificador del lote"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.submissionId"
+msgstr "Identificador de envío de Crossref"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.selectionRequired"
+msgstr "Selecciona entre 1 y {$limit} libros para continuar."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidSelection"
+msgstr "La selección contiene un identificador de libro inválido."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.bookUnavailable"
+msgstr "El libro {$id} no está publicado o no pertenece a esta editorial."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.bookWithoutDoi"
+msgstr "El libro {$id} y sus capítulos no tienen DOI. Retíralo del lote o asigna un DOI."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidXml"
+msgstr "El lote no cumple el esquema Crossref 5.4.0. {$detail}"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.duplicateDoi"
+msgstr "El DOI {$doi} aparece más de una vez en el lote."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.confirmEnvironment"
+msgstr "Vuelve a seleccionar el lote y confirma el entorno actual antes del envío."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositQueued"
+msgstr "Crossref recibió el lote para procesamiento. Consulta el registro de envíos para confirmar el resultado del registro."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositUncertain"
+msgstr "No se pudo confirmar la recepción. Busca el identificador del lote en Crossref antes de reenviar."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
+msgstr "Configura el usuario y la contraseña del entorno para habilitar el envío directo."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials"
+msgstr "Faltan el usuario o la contraseña de Crossref para este entorno."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositResultTitle"
+msgstr "Resultado del lote"
