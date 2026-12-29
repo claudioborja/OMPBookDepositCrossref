@@ -1,7 +1,29 @@
 {extends file="layouts/backend.tpl"}
 
+{block name="menu"}
+    <details class="ompCrossref__navigation" open>
+        <summary>{translate key="common.navigation.site"}</summary>
+        {$smarty.block.parent}
+    </details>
+    {literal}
+    <script>
+        (() => {
+            const compact = window.matchMedia('(max-width: 56rem)');
+            const update = () => {
+                const navigation = document.querySelector('.ompCrossref__navigation');
+                if (navigation) navigation.open = !compact.matches;
+            };
+            update();
+            window.addEventListener('load', update, { once: true });
+            compact.addEventListener('change', update);
+        })();
+    </script>
+    {/literal}
+{/block}
+
 {block name="page"}
-    <section class="ompCrossref">
+    {capture assign=crossrefUntitled}{translate key="common.untitled"}{/capture}
+    <section class="ompCrossref ompCrossref--books">
         <header class="ompCrossref__header">
             <div>
                 <h1 class="app__pageHeading">{$pageTitle|escape}</h1>
@@ -20,18 +42,20 @@
 
         <submissions-list-panel v-bind="components.submissions" @set="set">
             <template v-slot:item="{ldelim}item{rdelim}">
-                <div class="ompCrossref__row">
+                <div class="listPanel__itemSummary ompCrossref__row">
                     <label class="ompCrossref__book">
                         <input type="checkbox" :value="item.id" v-model="selectedSubmissions"
                             :disabled="selectedSubmissions.length >= {$maxBooks} && !selectedSubmissions.includes(item.id)">
-                        <span>
-                            <strong>{{ Object.values((item.publications?.find(publication => publication.id === item.currentPublicationId) ?? item.publications?.[0])?.title ?? {}).find(Boolean) || __('common.untitled') }}</strong>
-                            <small>#{{ item.id }}</small>
+                        <span class="listPanel__itemSubTitle">
+                            <span class="ompCrossref__bookId">{{ item.id }}</span>
+                            <span aria-hidden="true"> – </span>
+                            {{ Object.values((item.publications?.find(publication => publication.id === item.currentPublicationId) ?? item.publications?.[0])?.title ?? {}).find(Boolean) || '{$crossrefUntitled|escape:'javascript'|escape:'html'}' }}
                         </span>
                     </label>
-                    <pkp-button v-if="item.urlEditorialWorkflow || item.urlWorkflow || item.urlPublished" element="a" :href="item.urlEditorialWorkflow || item.urlWorkflow || item.urlPublished">
-                        {{ __('common.view') }}
-                    </pkp-button>
+                    <a class="pkp_button ompCrossref__view"
+                        :href="item.urlEditorialWorkflow || item.urlWorkflow || item.urlPublished || '{$catalogBookUrl|escape:'javascript'|escape:'html'}'.replace('__crossref_book_id__', item.id)">
+                        {translate key="common.view"}
+                    </a>
                 </div>
             </template>
         </submissions-list-panel>

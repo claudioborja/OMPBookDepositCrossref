@@ -64,7 +64,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $environment = $this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test';
         $loginId = (string) $this->getSetting($contextId, 'crossrefLoginId');
         $assetUrl = $request->getBaseUrl() . '/' . $this->getPluginPath();
-        $template->addStyleSheet('ompBookDepositCrossref', $assetUrl . '/styles.css', ['contexts' => ['backend']]);
+        $template->addStyleSheet('ompBookDepositCrossref', $assetUrl . '/styles.css?v=' . filemtime(__DIR__ . '/styles.css'), ['contexts' => ['backend']]);
         $template->assign([
             'savedEnvironment' => $environment,
             'savedLoginId' => $loginId,
@@ -94,7 +94,10 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                     $config['filters'] = array_slice($config['filters'], 1);
                 }
                 $template->setState(['components' => ['submissions' => $config]]);
-                $template->assign('pageComponent', 'ImportExportPage');
+                $template->assign([
+                    'pageComponent' => 'ImportExportPage',
+                    'catalogBookUrl' => $request->url(null, 'catalog', 'book', ['__crossref_book_id__']),
+                ]);
                 $template->display($this->getTemplateResource('index.tpl'));
                 return;
 

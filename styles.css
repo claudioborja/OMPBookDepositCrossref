@@ -1,22 +1,40 @@
-.ompCrossref { max-width: 76rem; }
 .ompCrossref--narrow { max-width: 50rem; }
-.ompCrossref__header, .ompCrossref__row, .ompCrossref__actions,
+.ompCrossref__header, .ompCrossref__actions,
 .ompCrossref__buttons, .ompCrossref__selection {
     display: flex;
     align-items: center;
     gap: .75rem 1rem;
     flex-wrap: wrap;
 }
-.ompCrossref__header, .ompCrossref__row, .ompCrossref__actions {
+.ompCrossref__header, .ompCrossref__actions {
     justify-content: space-between;
 }
 .ompCrossref__header { margin: 0 0 1.25rem; }
 .ompCrossref__header h1 { margin: 0; }
 .ompCrossref__header p { color: #46566a; margin: .4rem 0 0; }
-.ompCrossref__row { padding: .65rem 1rem; }
-.ompCrossref__book { display: flex; align-items: flex-start; gap: .65rem; flex: 1 1 18rem; cursor: pointer; }
-.ompCrossref__book input { margin-top: .3rem; flex-shrink: 0; }
-.ompCrossref__book small { display: block; color: #46566a; margin-top: .2rem; }
+/* The list panel supplies its own row background, borders and pagination. */
+.ompCrossref__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    padding: .4rem .75rem;
+}
+.ompCrossref__book {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+    gap: .6rem;
+    cursor: pointer;
+}
+.ompCrossref__book input { flex-shrink: 0; margin: 0; }
+.ompCrossref__book .listPanel__itemSubTitle { overflow-wrap: anywhere; }
+.ompCrossref__bookId { font-variant-numeric: tabular-nums; }
+@media (max-width: 36rem) {
+    .ompCrossref__row { grid-template-columns: minmax(0, 1fr); }
+    .ompCrossref__row > a { justify-self: end; }
+}
 .ompCrossref__actions, .ompCrossref__settings {
     border: 1px solid #ccd5df;
     border-radius: .5rem;
@@ -47,3 +65,61 @@
 .ompCrossref__details dt { font-weight: 600; }
 .ompCrossref__details dd { margin: 0; overflow-wrap: anywhere; }
 .ompCrossref :focus-visible { outline: 2px solid #24618a; outline-offset: 3px; }
+
+.ompCrossref__navigation { display: contents; }
+.ompCrossref__navigation > summary { display: none; }
+@media (max-width: 56rem) {
+    .app__body:has(> .ompCrossref__navigation) {
+        display: block;
+        min-width: 0;
+    }
+    .app__body:has(> .ompCrossref__navigation) > .app__main {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .ompCrossref__navigation { display: block; }
+    .ompCrossref__navigation > summary {
+        display: list-item;
+        cursor: pointer;
+        padding: .7rem 1rem;
+        background: #fff;
+        border-bottom: 1px solid #ccd5df;
+    }
+    .ompCrossref__navigation > :not(summary, script) {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        height: auto;
+        max-height: 55vh;
+        overflow-y: auto;
+    }
+    .ompCrossref--books .listPanel__header > .pkpHeader {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        min-width: 0;
+    }
+    .ompCrossref--books .pkpHeader__actions {
+        display: flex;
+        flex: 1 1 100%;
+        gap: .5rem;
+        align-items: center;
+        min-width: 0;
+        float: none;
+    }
+    .ompCrossref--books .listPanel__header .pkpHeader__actions > * {
+        margin-inline-start: 0;
+    }
+    .ompCrossref--books .pkpSearch {
+        width: auto;
+        flex: 1 1 10rem;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .ompCrossref--books .pkpSearch__input {
+        width: 100%;
+        min-width: 0;
+    }
+}
