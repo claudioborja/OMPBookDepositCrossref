@@ -748,9 +748,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         foreach ($publicationFormats as $publicationFormat) {
             $mediaType = $publicationFormat->getPhysicalFormat() ? 'print' : 'electronic';
             $identificationCodesResult = $publicationFormat->getIdentificationCodes();
-            $identificationCodes = method_exists($identificationCodesResult, 'toArray')
-                ? $identificationCodesResult->toArray()
-                : (is_array($identificationCodesResult) ? $identificationCodesResult : []);
+            $identificationCodes = is_array($identificationCodesResult)
+                ? $identificationCodesResult
+                : ($identificationCodesResult?->toArray() ?? []);
             foreach ($identificationCodes as $identificationCode) {
                 if (!is_object($identificationCode) || !method_exists($identificationCode, 'getValue') || !method_exists($identificationCode, 'getCode')) {
                     continue;
@@ -767,17 +767,36 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                     continue;
                 }
 
-                $dedupeKey = $value . '|' . $mediaType;
-                if (!isset($isbns[$dedupeKey])) {
-                    $isbns[$dedupeKey] = [
-                        'value' => $value,
-                        'mediaType' => $mediaType,
-                    ];
+                $value = $this->normalizeIsbn($value);
+                if ($value === null) {
+                    throw new \DomainException(__(self::TRANSLATION . 'invalidIsbn', [
+                        'id' => $publication->getData('submissionId'),
+                    ]));
                 }
+
+                $isbns[$value . '|' . $mediaType] = [
+                    'value' => $value,
+                    'mediaType' => $mediaType,
+                ];
             }
         }
 
         return array_values($isbns);
+    }
+
+    private function normalizeIsbn(string $value): ?string
+    {
+        $value = preg_replace('/^\s*ISBN(?:[\h-]*(?:10|13)(?=[\h:\x{FF1A}]))?\h*[:\x{FF1A}]?\h*/iu', '', $value);
+        if ($value === null) {
+            return null;
+        }
+        $digits = preg_replace('/[\s\p{Z}\p{Pd}\x{2212}]+/u', '', $value);
+        if ($digits === null) {
+            return null;
+        }
+        $digits = strtoupper($digits);
+
+        return preg_match('/\A(?:97[89][0-9]{10}|[0-9]{9}[0-9X])\z/', $digits) ? $digits : null;
     }
 
     /**

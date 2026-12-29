@@ -171,3 +171,6 @@ msgstr "Up to {$limit} books per batch. For more books, export or submit several
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
 msgstr "You can export XML. To submit to Crossref from OMP, save your credentials in Settings."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidIsbn"
+msgstr "Book {$id} has an invalid ISBN format. Check the ISBN in its publication formats."
