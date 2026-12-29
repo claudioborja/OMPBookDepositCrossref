@@ -68,6 +68,6 @@ php -d allow_url_fopen=0 tests/CrossrefXmlTest.php
 php -d allow_url_fopen=0 tests/SubmissionReportTest.php
 ```
 
-La primera prueba ejecuta el generador del plugin con datos ficticios de OMP y valida el XML contra el XSD de Crossref 5.4.0 incluido en `schemas/`. Cubre libros, capítulos, series, ISBN, idioma y metadatos inválidos. La segunda verifica la lectura de los informes de depósito. GitHub Actions ejecuta ambas pruebas para los cambios en `main` y las solicitudes de cambios. Las pruebas no requieren acceso a OMP ni credenciales de Crossref.
+La primera prueba ejecuta el generador del plugin con datos ficticios de OMP y valida el XML contra el XSD de Crossref 5.4.0 incluido en `schemas/`. Cubre libros, capítulos, series, ISBN, idioma y metadatos inválidos. La segunda verifica la lectura de los informes de depósito. Las pruebas no requieren acceso a OMP ni credenciales de Crossref.
 
 El desarrollo y la revisión técnica contaron con apoyo de herramientas de IA.

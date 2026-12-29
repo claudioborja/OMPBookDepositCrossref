@@ -68,6 +68,6 @@ php -d allow_url_fopen=0 tests/CrossrefXmlTest.php
 php -d allow_url_fopen=0 tests/SubmissionReportTest.php
 ```
 
-The first test runs the plugin generator with fixture OMP records and checks its XML against the Crossref 5.4.0 XSD bundled in `schemas/`. It covers books, chapters, series, ISBNs, languages, and rejected metadata. The second test checks deposit report parsing. GitHub Actions runs both tests for changes pushed to `main` and for pull requests. The tests require neither an OMP installation nor Crossref credentials.
+The first test runs the plugin generator with fixture OMP records and checks its XML against the Crossref 5.4.0 XSD bundled in `schemas/`. It covers books, chapters, series, ISBNs, languages, and rejected metadata. The second test checks deposit report parsing. The tests require neither an OMP installation nor Crossref credentials.
 
 AI tools assisted with development and technical review.
