@@ -232,8 +232,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 throw new \DomainException(__(self::TRANSLATION . 'bookWithoutDoi', ['id' => $submissionId]));
             }
 
-            $publicationLocale = $publication->getData('locale') ?: $context->getPrimaryLocale();
-            $bookLanguage = $this->getLanguageCode($publicationLocale);
+            // OMP's Submission Language is stored on the submission, not the publication version.
+            $submissionLocale = $submission->getData('locale') ?: $context->getPrimaryLocale();
+            $bookLanguage = $this->getLanguageCode($submissionLocale);
 
             // Detect OMP series; use book_series_metadata when series has an ISSN (required by XSD).
             $seriesId = $publication->getData('seriesId');
@@ -274,7 +275,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
 
             [$bookTitle, $bookSubtitle] = $this->getDepositBookTitle(
                 $publication,
-                $publicationLocale,
+                $submissionLocale,
                 $registeredTitles[strtolower($bookDoi)] ?? null,
                 $submissionId
             );
@@ -285,8 +286,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             }
             $xml .= "        </titles>\n";
 
-            // Abstract with xml:lang
-            $xml .= $this->buildJatsAbstractXml($publication->getLocalizedData('abstract'), '        ', $publicationLocale);
+            $abstractLocale = null;
+            $abstract = $publication->getLocalizedData('abstract', $submissionLocale, $abstractLocale);
+            $xml .= $this->buildJatsAbstractXml($abstract, '        ', $abstractLocale ?? $submissionLocale);
 
             // Volume number (from series position, only valid in book_series_metadata)
             if ($series) {
@@ -336,9 +338,8 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                     continue;
                 }
 
-                $chapterLocale = $chapter->getData('locale') ?: $publicationLocale;
-                $chapterLanguage = $this->getLanguageCode($chapterLocale);
-                $xml .= "      <content_item component_type=\"chapter\" language=\"{$chapterLanguage}\">\n";
+                // OMP chapters share the language of their parent submission.
+                $xml .= "      <content_item component_type=\"chapter\" language=\"{$bookLanguage}\">\n";
 
                 // XSD sequence for content_item:
                 // contributors → titles → abstract → component_number → publication_date → pages → doi_data
@@ -354,8 +355,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 }
                 $xml .= "        </titles>\n";
 
-                // Chapter abstract with xml:lang
-                $xml .= $this->buildJatsAbstractXml($chapter->getLocalizedAbstract(), '        ', $chapterLocale);
+                $chapterAbstractLocale = null;
+                $chapterAbstract = $chapter->getLocalizedData('abstract', $submissionLocale, $chapterAbstractLocale);
+                $xml .= $this->buildJatsAbstractXml($chapterAbstract, '        ', $chapterAbstractLocale ?? $submissionLocale);
 
                 // Chapter sequence number (after abstract per XSD)
                 $chapterSequence = $chapter->getSequence();

@@ -20,6 +20,8 @@ El listado solicita **10 libros publicados por página, con el último registro 
 
 **Exportar XML** valida el lote y lo descarga. El plugin comprueba que cada libro publicado pertenezca a la editorial activa y que tenga DOI propio o al menos un capítulo con DOI. Un lote inválido muestra el error antes de descargarlo.
 
+El idioma del libro y sus capítulos se toma del campo **Submission Language** de OMP. En el XML el código `es` representa español y `en` representa inglés. El resumen usa ese idioma si está disponible y se etiqueta con el idioma del texto exportado.
+
 Para un DOI de libro ya registrado, el plugin consulta el título público en Crossref y lo conserva si coincide con una traducción en OMP. Si no coincide, el lote indica qué libro debes revisar. La consulta de títulos se hace sin credenciales de depósito.
 
 El XML incluye monografías, volúmenes colectivos, series con ISSN y capítulos. Cuando existen, incorpora contribuyentes, ORCID, afiliaciones, resúmenes JATS, ISBN, páginas y referencias del libro. Una serie sin ISSN se exporta como libro independiente. El [esquema oficial](https://www.crossref.org/schemas/crossref5.4.0.xsd) se valida localmente.

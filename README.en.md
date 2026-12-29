@@ -20,6 +20,8 @@ The list requests **10 published books per page, newest record first** from the 
 
 **Export XML** validates and downloads the batch. Each selected book must be published, belong to the current press, and have a DOI or at least one chapter with a DOI. Invalid batches show an error before download.
 
+The book and chapter language comes from the OMP **Submission Language** field. The abstract uses that language if it is available and is tagged with the language of the exported text.
+
 For an already registered book DOI, the plugin checks the public Crossref title and preserves it if it matches a title in OMP. The batch identifies any book whose titles do not match. This lookup uses the public API without deposit credentials.
 
 The XML supports standalone books, edited volumes, series with an ISSN, and chapters. It includes contributor roles, ORCID, affiliations, JATS abstracts, ISBNs, pages, and book references when available. A series without an ISSN is exported as a standalone book. The [official XSD](https://www.crossref.org/schemas/crossref5.4.0.xsd) is validated locally.
