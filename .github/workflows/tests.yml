@@ -1,0 +1,24 @@
+name: Plugin tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PHP and DOM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y php-cli php-xml
+      - name: Test XML generation against Crossref 5.4.0
+        run: php -d allow_url_fopen=0 tests/CrossrefXmlTest.php
+      - name: Test Crossref submission reports
+        run: php -d allow_url_fopen=0 tests/SubmissionReportTest.php
