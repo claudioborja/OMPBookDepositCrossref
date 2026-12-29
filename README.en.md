@@ -4,7 +4,7 @@
 
 Export published books and chapters from Open Monograph Press as Crossref 5.4.0 XML. Download the batch for manual upload or submit it to the Crossref test or production service from OMP.
 
-Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). [GPL v3](LICENSE).
+Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). With acknowledgment to Jorge Briceño of Editorial Unión Científica. [GPL v3](LICENSE).
 
 ## Install or update
 
