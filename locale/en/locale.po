@@ -174,3 +174,9 @@ msgstr "You can export XML. To submit to Crossref from OMP, save your credential
 
 msgid "plugins.importexport.OMPBookDepositCrossref.invalidIsbn"
 msgstr "Book {$id} has an invalid ISBN format. Check the ISBN in its publication formats."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.bookTitleMismatch"
+msgstr "Book {$id} is registered in Crossref as “{$title}”, which does not match its OMP titles. Review the title and DOI before exporting again."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.crossrefTitlesUnavailable"
+msgstr "Registered Crossref titles could not be checked. Try again before exporting or submitting this batch."

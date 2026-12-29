@@ -174,3 +174,9 @@ msgstr "Puedes exportar XML. Para enviar a Crossref desde OMP, guarda las creden
 
 msgid "plugins.importexport.OMPBookDepositCrossref.invalidIsbn"
 msgstr "El libro {$id} tiene un ISBN con formato inválido. Revisa el ISBN en sus formatos de publicación."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.bookTitleMismatch"
+msgstr "El libro {$id} tiene registrado en Crossref el título «{$title}», que no coincide con las traducciones de OMP. Revisa el título y el DOI antes de volver a exportar."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.crossrefTitlesUnavailable"
+msgstr "No se pudieron consultar los títulos registrados en Crossref. Inténtalo de nuevo antes de exportar o enviar este lote."

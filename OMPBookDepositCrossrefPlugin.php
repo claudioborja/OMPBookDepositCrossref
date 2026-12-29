@@ -17,6 +17,8 @@ use Illuminate\Contracts\Encryption\EncryptException;
 use Illuminate\Encryption\MissingAppKeyException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 
 class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
 {
@@ -201,6 +203,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
 
         $chapterDao = \PKP\db\DAORegistry::getDAO('ChapterDAO');
 
+        $books = [];
         foreach ($submissionIds as $submissionId) {
             $submission = Repo::submission()->get($submissionId, (int) $context->getId());
             $publication = $submission?->getCurrentPublication();
@@ -208,9 +211,12 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 || (int) $publication->getData('status') !== PKPSubmission::STATUS_PUBLISHED) {
                 throw new \DomainException(__(self::TRANSLATION . 'bookUnavailable', ['id' => $submissionId]));
             }
+            $books[$submissionId] = [$submission, $publication, trim((string) $publication->getDoi())];
+        }
+        $registeredTitles = $this->getRegisteredBookTitles(array_column($books, 2));
 
+        foreach ($books as $submissionId => [$submission, $publication, $bookDoi]) {
             $datePublished = $publication->getData('datePublished');
-            $bookDoi = trim((string) $publication->getDoi());
 
             $chaptersResult = $chapterDao->getByPublicationId($publication->getId());
             $chapters = [];
@@ -266,11 +272,16 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             $bookContributorRole = ($workType === \APP\submission\Submission::WORK_TYPE_EDITED_VOLUME) ? 'editor' : 'author';
             $xml .= $this->buildContributorsXml($publication->getData('authors'), '        ', $bookContributorRole);
 
-            // Title
+            [$bookTitle, $bookSubtitle] = $this->getDepositBookTitle(
+                $publication,
+                $publicationLocale,
+                $registeredTitles[strtolower($bookDoi)] ?? null,
+                $submissionId
+            );
             $xml .= "        <titles>\n";
-            $xml .= "          <title>" . $this->xmlEscape($publication->getLocalizedTitle()) . "</title>\n";
-            if ($publication->getLocalizedSubTitle()) {
-                $xml .= "          <subtitle>" . $this->xmlEscape($publication->getLocalizedSubTitle()) . "</subtitle>\n";
+            $xml .= "          <title>" . $this->xmlEscape($bookTitle) . "</title>\n";
+            if ($bookSubtitle) {
+                $xml .= "          <subtitle>" . $this->xmlEscape($bookSubtitle) . "</subtitle>\n";
             }
             $xml .= "        </titles>\n";
 
@@ -378,6 +389,93 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $this->validateXml($xml);
 
         return ['id' => $batchId, 'xml' => $xml];
+    }
+
+    /** Read title metadata from Crossref's public API. No deposit credentials are used. */
+    protected function getRegisteredBookTitles(array $dois): array
+    {
+        $dois = array_values(array_unique(array_filter(array_map('strtolower', $dois))));
+        if (!$dois) {
+            return [];
+        }
+        $grouped = [];
+        $single = [];
+        foreach ($dois as $doi) {
+            // Commas are structural separators in the works filter.
+            if (str_contains($doi, ',')) {
+                $single[] = $doi;
+            } else {
+                $grouped[] = $doi;
+            }
+        }
+
+        $client = Http::acceptJson()->withUserAgent('OMPBookDepositCrossref (+https://github.com/claudioborja/OMPBookDepositCrossref)')
+            ->withOptions(['allow_redirects' => false])->connectTimeout(3)->timeout(8);
+        $titles = [];
+        try {
+            foreach (array_chunk($grouped, 40) as $index => $chunk) {
+                if ($index > 0) {
+                    // The public Crossref search pool allows one list request per second.
+                    usleep(1100000);
+                }
+                $response = $client->get('https://api.crossref.org/works', [
+                    'filter' => implode(',', array_map(static fn ($doi) => 'doi:' . $doi, $chunk)),
+                    'rows' => count($chunk),
+                    'select' => 'DOI,title',
+                ]);
+                $items = $response->json('message.items');
+                if (!$response->successful() || !is_array($items)) {
+                    throw new \DomainException(__(self::TRANSLATION . 'crossrefTitlesUnavailable'));
+                }
+                foreach ($items as $item) {
+                    $doi = strtolower((string) ($item['DOI'] ?? ''));
+                    if (in_array($doi, $chunk, true) && is_string($item['title'][0] ?? null) && $item['title'][0] !== '') {
+                        $titles[$doi] = $item['title'][0];
+                    }
+                }
+            }
+            foreach ($single as $doi) {
+                $path = implode('/', array_map('rawurlencode', explode('/', $doi)));
+                $response = $client->get('https://api.crossref.org/works/' . $path);
+                if ($response->status() === 404) {
+                    continue;
+                }
+                $item = $response->json('message');
+                if (!$response->successful() || !is_array($item)) {
+                    throw new \DomainException(__(self::TRANSLATION . 'crossrefTitlesUnavailable'));
+                }
+                if (strtolower((string) ($item['DOI'] ?? '')) === $doi && is_string($item['title'][0] ?? null) && $item['title'][0] !== '') {
+                    $titles[$doi] = $item['title'][0];
+                }
+            }
+        } catch (ConnectionException) {
+            throw new \DomainException(__(self::TRANSLATION . 'crossrefTitlesUnavailable'));
+        }
+
+        return $titles;
+    }
+
+    private function getDepositBookTitle($publication, string $locale, ?string $registeredTitle, int $submissionId): array
+    {
+        if ($registeredTitle === null) {
+            return [$publication->getLocalizedTitle($locale), $publication->getLocalizedSubTitle($locale)];
+        }
+        $normalize = static function (string $title): string {
+            $text = html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            return trim(preg_replace('/[\s\p{Z}]+/u', ' ', $text) ?? $text);
+        };
+        $registered = $normalize($registeredTitle);
+        foreach (array_keys((array) $publication->getData('title')) as $language) {
+            if ($normalize($publication->getLocalizedTitle($language)) === $registered) {
+                // Keep Crossref's registered title and pair it with the corresponding OMP subtitle.
+                return [$registeredTitle, $publication->getLocalizedSubTitle($language)];
+            }
+        }
+
+        throw new \DomainException(__(self::TRANSLATION . 'bookTitleMismatch', [
+            'id' => $submissionId,
+            'title' => $registeredTitle,
+        ]));
     }
 
     private function validateXml(string $xml): void
