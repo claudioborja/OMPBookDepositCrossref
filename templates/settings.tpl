@@ -25,7 +25,8 @@
             </label>
             <label>
                 <strong>{translate key="plugins.importexport.OMPBookDepositCrossref.depositLoginId"}</strong>
-                <input type="text" name="crossrefLoginId" maxlength="255" autocomplete="off" value="{$savedLoginId|escape}">
+                <input type="text" name="crossrefLoginId" maxlength="255" autocomplete="off" value="{$savedLoginId|escape}" aria-describedby="crossrefLoginHelp">
+                <small id="crossrefLoginHelp">{translate key="plugins.importexport.OMPBookDepositCrossref.loginIdHint"}</small>
             </label>
             <p class="ompCrossref__note">
                 {if $passwordConfigured}

@@ -144,3 +144,6 @@ msgstr "Faltan el usuario o la contraseña de Crossref para este entorno."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositResultTitle"
 msgstr "Resultado del lote"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.loginIdHint"
+msgstr "Cuenta personal: correo/rol. Credenciales compartidas: solo el rol asignado por Crossref."

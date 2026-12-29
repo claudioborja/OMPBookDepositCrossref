@@ -12,7 +12,20 @@
 .ompCrossref__header { margin: 0 0 1.25rem; }
 .ompCrossref__header h1 { margin: 0; }
 .ompCrossref__header p { color: #46566a; margin: .4rem 0 0; }
-/* The list panel supplies its own row background, borders and pagination. */
+/* Keep the book panel on a white surface within the OMP workspace. */
+.ompCrossref--books .listPanel--submissions,
+.ompCrossref--books .listPanel--submissions .listPanel__header,
+.ompCrossref--books .listPanel--submissions .listPanel__items,
+.ompCrossref--books .listPanel--submissions .listPanel__footer {
+    background-color: #fff;
+}
+.ompCrossref--books .listPanel--submissions .listPanel__item {
+    background-color: #fff;
+}
+.ompCrossref--books .listPanel--submissions .listPanel__item:hover,
+.ompCrossref--books .listPanel--submissions .listPanel__item:focus-within {
+    background-color: #f3f7fa;
+}
 .ompCrossref__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

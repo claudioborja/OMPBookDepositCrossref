@@ -26,6 +26,8 @@ El XML incluye monografías, volúmenes colectivos, series con ISSN y capítulos
 
 La pantalla **Configuración** abre por separado y guarda el usuario y el entorno de Crossref de la editorial. Configura la contraseña en el entorno del proceso PHP, con el ID numérico real de la editorial al final del nombre.
 
+En **Login ID**, escribe `correo/rol` si usas credenciales personales. Si tu editorial usa credenciales compartidas, escribe el rol asignado por Crossref. El campo distingue mayúsculas y minúsculas.
+
 | Entorno | Variable de entorno para la editorial 1 |
 | --- | --- |
 | Pruebas | `OMP_CROSSREF_TEST_PASSWORD_1` |

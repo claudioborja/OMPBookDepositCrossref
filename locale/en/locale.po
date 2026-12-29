@@ -144,3 +144,6 @@ msgstr "The Crossref username or password is missing for this environment."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositResultTitle"
 msgstr "Batch result"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.loginIdHint"
+msgstr "Personal credentials: email/role. Shared credentials: only the role assigned by Crossref."

@@ -26,6 +26,8 @@ The XML supports standalone books, edited volumes, series with an ISSN, and chap
 
 The separate **Settings** screen saves the Crossref username and environment for the press. Set the password in the PHP process environment. Use the actual numeric press ID as the suffix.
 
+For **Login ID**, enter `email/role` for personal credentials. For shared credentials, enter the role assigned by Crossref. The field is case-sensitive.
+
 | Environment | Example variable for press 1 |
 | --- | --- |
 | Test | `OMP_CROSSREF_TEST_PASSWORD_1` |
