@@ -97,11 +97,7 @@ msgstr "Choose the Crossref environment and username for this press."
 msgid "plugins.importexport.OMPBookDepositCrossref.backToBooks"
 msgstr "Back to books"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.secretFound"
-msgstr "Password available on the server for {$environment}."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.secretMissing"
-msgstr "The password for {$environment} still needs to be configured on the server."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.batchId"
 msgstr "Batch ID"
@@ -136,8 +132,6 @@ msgstr "Crossref received the batch for processing. Check the submission log for
 msgid "plugins.importexport.OMPBookDepositCrossref.depositUncertain"
 msgstr "Receipt could not be confirmed. Look up the batch ID in Crossref before resubmitting."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
-msgstr "Configure the username and environment password to enable direct submission."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials"
 msgstr "The Crossref username or password is missing for this environment."
@@ -147,3 +141,33 @@ msgstr "Batch result"
 
 msgid "plugins.importexport.OMPBookDepositCrossref.loginIdHint"
 msgstr "Personal credentials: email/role. Shared credentials: only the role assigned by Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.passwordLabel"
+msgstr "Crossref password"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.passwordHelp"
+msgstr "Enter a password to save or replace it in the selected environment. Leave it blank to keep the current password."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.removePassword"
+msgstr "Remove the password for the selected environment"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretFound"
+msgstr "A password is configured for the current environment ({$environment})."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretMissing"
+msgstr "The current environment ({$environment}) has no password. You can save it in this form."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidSettings"
+msgstr "Check the environment, Login ID and password before saving."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.conflictingPasswordChange"
+msgstr "Choose a single action: replace the password or remove it."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.passwordSaveError"
+msgstr "OMP could not save the encrypted password. Ask the administrator to check the application key."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.batchLimit"
+msgstr "Up to {$limit} books per batch. For more books, export or submit several batches."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
+msgstr "You can export XML. To submit to Crossref from OMP, save your credentials in Settings."

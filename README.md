@@ -16,7 +16,7 @@ La versión 1.2 se orienta a OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DO
 
 ## Buscar, seleccionar y exportar
 
-El listado solicita **10 libros publicados por página, con el último registro primero** mediante la API de OMP. Conserva el buscador y los filtros editoriales del panel de OMP. La selección se mantiene al cambiar de página o filtro. El contador muestra la selección completa, con un límite de 100 libros por lote.
+El listado solicita **10 libros publicados por página, con el último registro primero** mediante la API de OMP. Conserva el buscador y los filtros editoriales del panel de OMP. La selección se mantiene al cambiar de página o filtro. El contador muestra la selección completa, con un límite de 100 libros por lote. Para procesar más, selecciona y envía varios lotes.
 
 **Exportar XML** valida el lote y lo descarga. El plugin comprueba que cada libro publicado pertenezca a la editorial activa y que tenga DOI propio o al menos un capítulo con DOI. Un lote inválido muestra el error antes de descargarlo.
 
@@ -24,18 +24,11 @@ El XML incluye monografías, volúmenes colectivos, series con ISSN y capítulos
 
 ## Configurar el depósito directo
 
-La pantalla **Configuración** abre por separado y guarda el usuario y el entorno de Crossref de la editorial. Configura la contraseña en el entorno del proceso PHP, con el ID numérico real de la editorial al final del nombre.
+La pantalla **Configuración** permite guardar el Login ID, el entorno y la contraseña de Crossref. El plugin cifra la contraseña con la clave de la aplicación de OMP y la guarda para el entorno elegido. La contraseña se puede reemplazar o quitar desde el formulario. Déjala vacía si quieres conservar la que ya está configurada.
 
-En **Login ID**, escribe `correo/rol` si usas credenciales personales. Si tu editorial usa credenciales compartidas, escribe el rol asignado por Crossref. El campo distingue mayúsculas y minúsculas.
+En **Login ID**, escribe `correo/rol` si usas credenciales personales. Si tu editorial usa credenciales compartidas, escribe el rol asignado por Crossref. El campo distingue mayúsculas y minúsculas. Si tu Login ID cambia entre entornos, actualízalo al cambiar de entorno.
 
-| Entorno | Variable de entorno para la editorial 1 |
-| --- | --- |
-| Pruebas | `OMP_CROSSREF_TEST_PASSWORD_1` |
-| Producción | `OMP_CROSSREF_LIVE_PASSWORD_1` |
-
-Define las variables en la configuración protegida del servicio que ejecuta PHP y recarga ese servicio. En PHP-FPM pueden exponerse al pool con su directiva `env[]`. La pantalla de configuración muestra si la contraseña está disponible para el entorno guardado. Si el usuario de Crossref cambia entre entornos, actualízalo al cambiar de entorno.
-
-Al migrar desde la rama de depósito directo 1.1, configura primero el secreto en el servidor y luego guarda la pantalla de ajustes. Al guardar se vacía la contraseña heredada en la base activa. El secreto anterior puede seguir en respaldos históricos. Rótalo si utilizaste esa rama con una contraseña real.
+Las contraseñas configuradas antes mediante las variables de entorno siguen disponibles hasta que guardes o quites una contraseña desde el formulario. Si usaste la rama 1.1 con una contraseña real, vuelve a introducirla. Al guardar se vacía el campo histórico de contraseña de la base activa.
 
 ## Enviar y seguir un lote
 

@@ -16,7 +16,7 @@ Version 1.2 targets **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and l
 
 ## Search, select, and export
 
-The list requests **10 published books per page, newest record first** from the OMP API and retains the standard OMP search and editorial filters. The selection persists across pages and filters, with a limit of 100 books per batch.
+The list requests **10 published books per page, newest record first** from the OMP API and retains the standard OMP search and editorial filters. The selection persists across pages and filters, with a limit of 100 books per batch. Split larger selections across several batches.
 
 **Export XML** validates and downloads the batch. Each selected book must be published, belong to the current press, and have a DOI or at least one chapter with a DOI. Invalid batches show an error before download.
 
@@ -24,18 +24,11 @@ The XML supports standalone books, edited volumes, series with an ISSN, and chap
 
 ## Configure direct deposit
 
-The separate **Settings** screen saves the Crossref username and environment for the press. Set the password in the PHP process environment. Use the actual numeric press ID as the suffix.
+The **Settings** screen lets you save the Crossref Login ID, environment, and password. The plugin encrypts the password with the OMP application key and stores it for the selected environment. Use Settings to replace or remove it. Leave the password field blank to keep the current password.
 
-For **Login ID**, enter `email/role` for personal credentials. For shared credentials, enter the role assigned by Crossref. The field is case-sensitive.
+For **Login ID**, enter `email/role` for personal credentials. For shared credentials, enter the role assigned by Crossref. The field is case sensitive. If your Login ID differs between environments, update it when switching environments.
 
-| Environment | Example variable for press 1 |
-| --- | --- |
-| Test | `OMP_CROSSREF_TEST_PASSWORD_1` |
-| Production | `OMP_CROSSREF_LIVE_PASSWORD_1` |
-
-Set these variables in the protected service configuration and reload PHP. For PHP-FPM, expose the variables to the pool through its `env[]` directive. The settings screen shows whether the password is available for the saved environment. Update the username when switching environments if your accounts differ.
-
-When upgrading from the 1.1 direct-deposit branch, configure the new secret on the server and then save the settings screen. Saving clears the legacy password from the active database. Older backups may still contain it. Rotate credentials previously used in that branch.
+Passwords previously configured through environment variables remain available until you save or remove a password through Settings. If you used the 1.1 branch with a real password, enter it again. Saving clears the legacy password field in the active database.
 
 ## Submit and track a batch
 

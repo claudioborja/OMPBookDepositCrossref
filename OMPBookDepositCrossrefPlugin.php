@@ -12,6 +12,11 @@ use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use PKP\core\PKPApplication;
 use APP\template\TemplateManager;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Contracts\Encryption\EncryptException;
+use Illuminate\Encryption\MissingAppKeyException;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
 {
@@ -70,6 +75,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             'savedLoginId' => $loginId,
             'passwordConfigured' => $this->getPassword($contextId, $environment) !== '',
             'settingsSaved' => $request->getUserVar('settingsSaved') === '1',
+            'settingsError' => '',
             'maxBooks' => self::MAX_BOOKS,
         ]);
 
@@ -102,12 +108,21 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 return;
 
             case 'settings':
+                header('Cache-Control: no-store');
                 $template->display($this->getTemplateResource('settings.tpl'));
                 return;
 
             case 'saveSettingsBounce':
                 $this->requirePost($request);
-                $this->saveSettings($context, $request);
+                try {
+                    $this->saveSettings($context, $request);
+                } catch (\DomainException $error) {
+                    http_response_code(422);
+                    header('Cache-Control: no-store');
+                    $template->assign('settingsError', $error->getMessage());
+                    $template->display($this->getTemplateResource('settings.tpl'));
+                    return;
+                }
                 $request->redirect(null, null, null, ['plugin', $this->getName(), 'settings'], ['settingsSaved' => 1]);
                 return;
 
@@ -401,28 +416,67 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         echo $batch['xml'];
     }
 
+    private function passwordSettingName(string $environment): string
+    {
+        return $environment === 'live' ? 'crossrefLivePasswordEncrypted' : 'crossrefTestPasswordEncrypted';
+    }
+
     private function getPassword(int $contextId, string $environment): string
     {
-        $name = 'OMP_CROSSREF_' . strtoupper($environment) . '_PASSWORD_' . $contextId;
-        $password = getenv($name);
-        return $password === false ? '' : $password;
+        $stored = $this->getSetting($contextId, $this->passwordSettingName($environment));
+        if ($stored === null) {
+            // Keep existing installations working until the manager saves or removes a password.
+            $name = 'OMP_CROSSREF_' . strtoupper($environment) . '_PASSWORD_' . $contextId;
+            $password = getenv($name);
+            return $password === false ? '' : $password;
+        }
+        if (!is_string($stored) || $stored === '') {
+            return '';
+        }
+
+        try {
+            return Crypt::decryptString($stored);
+        } catch (DecryptException | MissingAppKeyException) {
+            return '';
+        }
     }
 
     private function saveSettings($context, $request): void
     {
         $environment = $request->getUserVar('crossrefEnvironment');
         $loginId = $request->getUserVar('crossrefLoginId');
-        if (!in_array($environment, ['test', 'live'], true) || !is_string($loginId) || strlen($loginId) > 255) {
-            throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException();
+        // PKP trims getUserVar() values. Preserve the exact password submitted via POST.
+        $password = $_POST['crossrefPassword'] ?? '';
+        $removePassword = ($_POST['removeCrossrefPassword'] ?? null) === '1';
+
+        if (!in_array($environment, ['test', 'live'], true) || !is_string($loginId) || strlen($loginId) > 255
+            || !is_string($password) || strlen($password) > 1024 || str_contains($password, "\0")) {
+            throw new \DomainException(__(self::TRANSLATION . 'invalidSettings'));
+        }
+        if ($password !== '' && $removePassword) {
+            throw new \DomainException(__(self::TRANSLATION . 'conflictingPasswordChange'));
+        }
+
+        $encrypted = null;
+        if ($password !== '') {
+            try {
+                $encrypted = Crypt::encryptString($password);
+            } catch (EncryptException | MissingAppKeyException) {
+                throw new \DomainException(__(self::TRANSLATION . 'passwordSaveError'));
+            }
         }
 
         $contextId = (int) $context->getId();
-        $this->updateSetting($contextId, 'crossrefEnvironment', $environment, 'string');
-        $this->updateSetting($contextId, 'crossrefLoginId', trim($loginId), 'string');
-        // Remove the legacy password after the administrator saves the new setup.
-        if ($this->getSetting($contextId, 'crossrefLoginPasswd') !== null) {
-            $this->updateSetting($contextId, 'crossrefLoginPasswd', '', 'string');
-        }
+        DB::transaction(function () use ($contextId, $environment, $loginId, $encrypted, $removePassword) {
+            $this->updateSetting($contextId, 'crossrefEnvironment', $environment, 'string');
+            $this->updateSetting($contextId, 'crossrefLoginId', trim($loginId), 'string');
+            if ($encrypted !== null || $removePassword) {
+                $this->updateSetting($contextId, $this->passwordSettingName($environment), $encrypted ?? '', 'string');
+            }
+            if ($this->getSetting($contextId, 'crossrefLoginPasswd') !== null) {
+                $this->updateSetting($contextId, 'crossrefLoginPasswd', '', 'string');
+            }
+        });
     }
 
     private function depositSubmissions(array $submissionIds, $context, $request): void

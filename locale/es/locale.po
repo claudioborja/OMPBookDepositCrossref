@@ -97,11 +97,7 @@ msgstr "Elige el entorno y el usuario de Crossref para esta editorial."
 msgid "plugins.importexport.OMPBookDepositCrossref.backToBooks"
 msgstr "Volver a los libros"
 
-msgid "plugins.importexport.OMPBookDepositCrossref.secretFound"
-msgstr "Contraseña disponible en el servidor para {$environment}."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.secretMissing"
-msgstr "Falta configurar la contraseña en el servidor para {$environment}."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.batchId"
 msgstr "Identificador del lote"
@@ -136,8 +132,6 @@ msgstr "Crossref recibió el lote para procesamiento. Consulta el registro de en
 msgid "plugins.importexport.OMPBookDepositCrossref.depositUncertain"
 msgstr "No se pudo confirmar la recepción. Busca el identificador del lote en Crossref antes de reenviar."
 
-msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
-msgstr "Configura el usuario y la contraseña del entorno para habilitar el envío directo."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.depositMissingCredentials"
 msgstr "Faltan el usuario o la contraseña de Crossref para este entorno."
@@ -147,3 +141,33 @@ msgstr "Resultado del lote"
 
 msgid "plugins.importexport.OMPBookDepositCrossref.loginIdHint"
 msgstr "Cuenta personal: correo/rol. Credenciales compartidas: solo el rol asignado por Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.passwordLabel"
+msgstr "Contraseña de Crossref"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.passwordHelp"
+msgstr "Escribe una contraseña para guardarla o reemplazarla en el entorno elegido. Déjala vacía para conservar la actual."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.removePassword"
+msgstr "Quitar la contraseña del entorno elegido"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretFound"
+msgstr "Hay una contraseña configurada para el entorno actual ({$environment})."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.secretMissing"
+msgstr "Falta la contraseña del entorno actual ({$environment}). Puedes guardarla en este formulario."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidSettings"
+msgstr "Revisa el entorno, el Login ID y la contraseña antes de guardar."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.conflictingPasswordChange"
+msgstr "Puedes reemplazar la contraseña o quitarla. Selecciona una sola acción."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.passwordSaveError"
+msgstr "OMP no pudo guardar la contraseña cifrada. El administrador debe revisar la clave de la aplicación."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.batchLimit"
+msgstr "Hasta {$limit} libros por lote. Si tienes más, expórtalos o envíalos en varios lotes."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.depositNoConfig"
+msgstr "Puedes exportar XML. Para enviar a Crossref desde OMP, guarda las credenciales en Configuración."

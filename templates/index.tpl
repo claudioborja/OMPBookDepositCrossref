@@ -63,10 +63,10 @@
         <section class="ompCrossref__actions">
             <div class="ompCrossref__selection">
                 <span role="status">
-                    <strong>{{ selectedSubmissions.length }}</strong> / {$maxBooks}
+                    <strong>{{ selectedSubmissions.length }}</strong>
                     {translate key="plugins.importexport.OMPBookDepositCrossref.selectedCount"}
                 </span>
-                <button type="button" class="pkp_button" :disabled="!selectedSubmissions.length" @click="selectedSubmissions = []">
+                <button type="button" class="pkp_button" v-if="selectedSubmissions.length" @click="selectedSubmissions = []">
                     {translate key="plugins.importexport.OMPBookDepositCrossref.clearSelection"}
                 </button>
             </div>
@@ -86,6 +86,7 @@
                     </button>
                 {/if}
             </div>
+            <p class="ompCrossref__batchLimit">{translate key="plugins.importexport.OMPBookDepositCrossref.batchLimit" limit=$maxBooks}</p>
             {if !$passwordConfigured || !$savedLoginId}
                 <p class="ompCrossref__note">{translate key="plugins.importexport.OMPBookDepositCrossref.depositNoConfig"}</p>
             {elseif $savedEnvironment === 'live'}
