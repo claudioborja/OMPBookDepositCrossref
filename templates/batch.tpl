@@ -36,6 +36,9 @@
                 <dd>{translate key="plugins.importexport.OMPBookDepositCrossref.trackingCounts" total=$batch.record_count success=$batch.success_count warnings=$batch.warning_count failed=$batch.failure_count}</dd>
             {/if}
         </dl>
+        {if $checkDeferred}
+            <p role="status">{translate key="plugins.importexport.OMPBookDepositCrossref.checkDeferred"}</p>
+        {/if}
         {if $canRefresh}
             <form action="{plugin_url path="refreshBatch"}" method="post">
                 {csrf}

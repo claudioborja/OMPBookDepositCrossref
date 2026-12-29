@@ -288,3 +288,18 @@ msgstr "The press's deposit history has been cleared."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryRejected"
 msgstr "Open the history and confirm the removal again."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.lookupOwnedBatches"
+msgstr "You can look up batches linked to this press. A site administrator can link earlier submissions."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.confirmBatchOwnership"
+msgstr "I confirm that this batch belongs to the current press and authorize adding it to the history if it is missing."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.ownershipApprovalRequired"
+msgstr "A site administrator must confirm that this batch belongs to the press before adding it."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.pendingQueueLimit"
+msgstr "This press already has {$limit} pending batches. Wait for some to finish before adding another."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.checkDeferred"
+msgstr "The lookup is still pending. The scheduler will respect the retry interval. You can check again later."

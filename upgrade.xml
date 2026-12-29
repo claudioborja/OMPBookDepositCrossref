@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE install SYSTEM "../../../lib/pkp/dtd/install.dtd">
 <install>
-    <migration class="APP\plugins\importexport\OMPBookDepositCrossref\classes\CreateDepositTracking"/>
+    <migration class="APP\plugins\importexport\OMPBookDepositCrossref\classes\HardenDepositTracking"/>
 </install>

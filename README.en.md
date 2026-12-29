@@ -12,7 +12,7 @@ Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). With ac
 2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
 3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
-Version [1.3.1.0](dist/OMPBookDepositCrossref-1.3.1.0.tar.gz) adds tabs and lets press managers clear deposit history. Deposit tracking was tested on **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
+Version [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) shares tracking capacity across presses and protects the import of earlier deposits. Deposit tracking was tested on **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
 
 ## Search, select, and export
 
@@ -53,11 +53,11 @@ Direct deposit uses [Crossref HTTPS XML submission](https://www.crossref.org/doc
 
 The history lists the most recent batches first, with 10 per page. Batch details show the environment, Crossref submission ID, success, warning and failure counts, and diagnostic messages by record. The report can include a batch-level error. OMP DOI statuses are managed separately.
 
-When the OMP task scheduler is enabled, the plugin checks pending batches every five minutes, with longer intervals after temporary errors. It uses the [Crossref reporting service](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) and the credentials saved for the batch's environment. After seven days without a final report, you can continue checking with **Refresh status**. To recover a previous plugin submission, open the **Look up a batch** tab and enter its XML filename and the environment it was sent to. Both actions only retrieve reports, even if the connection failed on the original submission.
+When the OMP task scheduler is enabled, the plugin checks pending batches every five minutes. It prioritizes presses that have waited longest and gives each selected press a turn before using any spare slots. Each press can have up to 50 pending batches. Manual checks obey each batch's retry interval and are limited to one per minute per press. It uses the [Crossref reporting service](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) and the credentials saved for the batch's environment. After seven days without a final report, you can continue checking with **Refresh status**. Open the **Look up a batch** tab and enter the XML filename and environment. A site administrator must confirm that an external batch belongs to the press before importing it. Earlier entries without recorded ownership require the same approval. Once linked, the press's managers can check its reports. A lookup retrieves the Crossref report without resubmitting the deposit.
 
-On the **History** tab, choose **Clear history** and confirm. OMP removes the press's history entries for both environments and stops checking pending batches. Submissions already sent remain in Crossref and can be looked up again by filename.
+On the **History** tab, choose **Clear history** and confirm. OMP removes the press's visible history entries for both environments and stops checking pending batches. Submissions already sent remain in Crossref and can be looked up again by filename.
 
-Installing or upgrading the plugin through OMP creates the history table.
+Installing or upgrading the plugin through OMP prepares the tracking tables. As of version 1.4.0.0, upgrades also remove the legacy plaintext password field from version 1.1.
 
 ## Automated tests
 

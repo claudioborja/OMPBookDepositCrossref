@@ -12,7 +12,7 @@ Desarrollado por Claudio Borja en [SOFTECAPPS S.A.S.](https://softecsa.com). Con
 2. Instala el paquete de `dist/` desde **Configuración → Plugins** o despliega su carpeta `OMPBookDepositCrossref` en `plugins/importexport/`. Si lo actualizas manualmente, registra la versión con el mecanismo de actualización de OMP y verifica que aparezca en **Herramientas → Importar/Exportar**.
 3. Abre **OMP Book Deposit Crossref** como gestor de la editorial o administrador del sitio.
 
-La versión [1.3.1.0](dist/OMPBookDepositCrossref-1.3.1.0.tar.gz) añade pestañas y permite vaciar el historial de depósitos. El seguimiento de depósitos se probó con OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
+La versión [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) limita y reparte las consultas de seguimiento entre editoriales y protege la incorporación de lotes anteriores. El seguimiento de depósitos se probó con OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
 
 ## Buscar, seleccionar y exportar
 
@@ -53,11 +53,11 @@ El envío usa el [depósito XML por HTTPS de Crossref](https://www.crossref.org/
 
 El historial muestra los lotes más recientes primero, con 10 por página. El detalle indica el entorno, el identificador de Crossref, los totales de éxitos, avisos y fallos, y los mensajes de diagnóstico por registro. El informe puede incluir un error de todo el lote. Los estados de los DOI de OMP se gestionan por separado.
 
-Con el programador de tareas de OMP activo, el plugin revisa los lotes pendientes cada cinco minutos, con intervalos mayores ante errores temporales. La consulta usa el [servicio de informes de Crossref](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) y las credenciales guardadas para el entorno del lote. Tras siete días sin informe final, puedes seguir consultándolo con **Actualizar estado**. Para un envío anterior del plugin, abre la pestaña **Consultar lote** e indica su archivo XML y el entorno donde se envió. Ambas acciones solo consultan el informe, incluso si el envío original perdió la conexión.
+Con el programador de tareas de OMP activo, el plugin revisa los lotes pendientes cada cinco minutos. Prioriza las editoriales que llevan más tiempo sin una revisión y da un turno a cada editorial seleccionada antes de usar los cupos que sobren. Cada editorial puede tener hasta 50 lotes pendientes. Las consultas manuales respetan el intervalo de reintento del lote y se limitan a una por minuto por editorial. La consulta usa el [servicio de informes de Crossref](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) y las credenciales guardadas para el entorno del lote. Tras siete días sin informe final, puedes seguir consultándolo con **Actualizar estado**. En **Consultar lote**, indica el nombre del XML y el entorno donde se envió. Un administrador del sitio debe confirmar que cada lote externo pertenece a la editorial antes de incorporarlo. Esta aprobación también se aplica a entradas antiguas cuya procedencia no quedó registrada. Una vez vinculado, los gestores de esa editorial pueden consultarlo. La consulta recupera el informe de Crossref sin reenviar el depósito.
 
-En la pestaña **Historial**, usa **Vaciar historial** y confirma. OMP elimina las entradas de esa editorial en ambos entornos y deja de consultar los lotes pendientes. Los depósitos ya enviados permanecen en Crossref y se pueden consultar otra vez por su nombre de archivo.
+En la pestaña **Historial**, usa **Vaciar historial** y confirma. OMP elimina las entradas visibles de esa editorial en ambos entornos y deja de consultar los lotes pendientes. Los depósitos ya enviados permanecen en Crossref y se pueden consultar otra vez por su nombre de archivo.
 
-La instalación o actualización mediante OMP crea la tabla del historial.
+La instalación o actualización mediante OMP prepara las tablas de seguimiento. Desde la versión 1.4.0.0, la actualización también elimina el campo de contraseña en texto plano de la versión 1.1.
 
 ## Pruebas automatizadas
 

@@ -90,6 +90,14 @@
                     <option value="live"{if $savedEnvironment === 'live'} selected{/if}>{translate key="plugins.importexport.OMPBookDepositCrossref.depositEnvironmentLive"}</option>
                 </select>
             </label>
+            {if $canApproveExternalBatch}
+                <label class="ompCrossref__removeSecret">
+                    <input type="checkbox" name="confirmBatchOwnership" value="1">
+                    {translate key="plugins.importexport.OMPBookDepositCrossref.confirmBatchOwnership"}
+                </label>
+            {else}
+                <p>{translate key="plugins.importexport.OMPBookDepositCrossref.lookupOwnedBatches"}</p>
+            {/if}
             <div><button type="submit" class="pkp_button">{translate key="plugins.importexport.OMPBookDepositCrossref.trackExistingButton"}</button></div>
         </form>
     {/if}

@@ -288,3 +288,18 @@ msgstr "Se vació el historial de depósitos de esta editorial."
 
 msgid "plugins.importexport.OMPBookDepositCrossref.clearHistoryRejected"
 msgstr "Abre el historial y vuelve a confirmar la limpieza."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.lookupOwnedBatches"
+msgstr "Puedes consultar los lotes vinculados a esta editorial. Un administrador del sitio puede vincular envíos anteriores."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.confirmBatchOwnership"
+msgstr "Confirmo que este lote pertenece a la editorial actual. Si aún no figura en el historial, autorizaré su incorporación."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.ownershipApprovalRequired"
+msgstr "Un administrador del sitio debe confirmar que este lote pertenece a la editorial antes de incorporarlo."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.pendingQueueLimit"
+msgstr "Esta editorial ya tiene {$limit} lotes pendientes. Espera a que se procesen antes de añadir otro."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.checkDeferred"
+msgstr "La consulta sigue pendiente. El programador respetará el intervalo de reintento. Puedes volver a consultar más tarde."

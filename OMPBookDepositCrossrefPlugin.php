@@ -4,13 +4,14 @@ namespace APP\plugins\importexport\OMPBookDepositCrossref;
 
 use APP\components\listPanels\SubmissionsListPanel;
 use APP\facades\Repo;
-use APP\plugins\importexport\OMPBookDepositCrossref\classes\CreateDepositTracking;
+use APP\plugins\importexport\OMPBookDepositCrossref\classes\HardenDepositTracking;
 use APP\plugins\importexport\OMPBookDepositCrossref\classes\DepositTracker;
 use APP\plugins\importexport\OMPBookDepositCrossref\classes\PollCrossrefDeposits;
 use PKP\plugins\interfaces\HasTaskScheduler;
 use PKP\scheduledTask\PKPScheduler;
 use PKP\plugins\ImportExportPlugin;
 use PKP\submission\PKPSubmission;
+use PKP\security\Role;
 
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -59,9 +60,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
         return __('plugins.importexport.OMPBookDepositCrossref.description');
     }
 
-    public function getInstallMigration(): CreateDepositTracking
+    public function getInstallMigration(): HardenDepositTracking
     {
-        return new CreateDepositTracking();
+        return new HardenDepositTracking();
     }
 
     public function registerSchedules(PKPScheduler $scheduler): void
@@ -213,6 +214,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
             $isHistory = $operation === 'history';
             $template->assign([
                 'isHistory' => $isHistory,
+                'canApproveExternalBatch' => !$isHistory && $this->canApproveExternalBatch($request),
                 'trackingPluginName' => $this->getName(),
             ]);
             if ($isHistory) {
@@ -244,26 +246,44 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
             return;
         }
 
-        if ($operation === 'trackExisting') {
-            $tracker->trackExisting($contextId, $batchId, $environment);
-        }
         $batch = $tracker->find($contextId, $environment, $batchId);
+        if (!$batch && $operation === 'trackExisting') {
+            if (!$this->canApproveExternalBatch($request) || $request->getUserVar('confirmBatchOwnership') !== '1') {
+                $this->renderResult($template, ['message' => __(self::TRANSLATION . 'ownershipApprovalRequired')]);
+                return;
+            }
+            if (!$tracker->approveExisting($contextId, $batchId, $environment)) {
+                $this->renderResult($template, ['message' => __(self::TRANSLATION . 'pendingQueueLimit', ['limit' => DepositTracker::MAX_PENDING])]);
+                return;
+            }
+            $batch = $tracker->find($contextId, $environment, $batchId);
+        }
         if (!$batch) {
             throw new NotFoundHttpException();
         }
 
+        $canRefresh = in_array($batch->state, [...DepositTracker::PENDING, 'expired'], true);
         if ($operation !== 'batch') {
-            $this->refreshDeposit($tracker, $batch, true);
-            $request->redirect(null, null, null, ['plugin', $this->getName(), 'batch'], ['batchId' => $batchId, 'trackingEnvironment' => $environment]);
+            $params = ['batchId' => $batchId, 'trackingEnvironment' => $environment];
+            if ($canRefresh && !$this->refreshDeposit($tracker, $batch, true)) {
+                $params['checkDeferred'] = '1';
+            }
+            $request->redirect(null, null, null, ['plugin', $this->getName(), 'batch'], $params);
             return;
         }
 
         $template->assign([
             'batch' => $this->presentBatch($batch),
             'diagnostics' => json_decode($batch->diagnostics ?? '[]', true) ?: [],
-            'canRefresh' => in_array($batch->state, [...DepositTracker::PENDING, 'expired'], true),
+            'canRefresh' => $canRefresh,
+            'checkDeferred' => $canRefresh && $request->getUserVar('checkDeferred') === '1',
         ]);
         $template->display($this->getTemplateResource('batch.tpl'));
+    }
+
+    private function canApproveExternalBatch($request): bool
+    {
+        return $request->getUser()?->hasRole([Role::ROLE_ID_SITE_ADMIN], PKPApplication::SITE_CONTEXT_ID) ?? false;
     }
 
     private function presentBatch(\stdClass $batch): array
@@ -281,11 +301,11 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
         return (array) $batch + ['trackingStateKey' => self::TRANSLATION . 'trackingState.' . $state];
     }
 
-    private function refreshDeposit(DepositTracker $tracker, \stdClass $batch, bool $manual = false): void
+    private function refreshDeposit(DepositTracker $tracker, \stdClass $batch, bool $manual = false): bool
     {
         $contextId = (int) $batch->context_id;
         $environment = $batch->environment;
-        $tracker->refresh($batch, $this->getLoginId($contextId, $environment), $this->getPassword($contextId, $environment), $manual);
+        return $tracker->refresh($batch, $this->getLoginId($contextId, $environment), $this->getPassword($contextId, $environment), $manual);
     }
 
     private function getLoginId(int $contextId, string $environment): string
@@ -755,7 +775,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTask
         }
 
         $batch = $this->buildCrossrefBatchXml($submissionIds, $context, $request);
-        $tracker->begin($contextId, $batch['id'], $environment);
+        if (!$tracker->begin($contextId, $batch['id'], $environment)) {
+            throw new \DomainException(__(self::TRANSLATION . 'pendingQueueLimit', ['limit' => DepositTracker::MAX_PENDING]));
+        }
         $result = $this->sendBatch($batch, $loginId, $password, $environment);
         $tracker->recordSubmissionReply($contextId, $environment, $batch['id'], $result['status'], $result['submissionId']);
         $request->redirect(null, null, null, ['plugin', $this->getName(), 'batch'], ['batchId' => $batch['id'], 'trackingEnvironment' => $environment]);
