@@ -185,8 +185,9 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $xml .= "<doi_batch version=\"5.4.0\" xmlns=\"http://www.crossref.org/schema/5.4.0\" xmlns:jats=\"http://www.ncbi.nlm.nih.gov/JATS1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.crossref.org/schema/5.4.0 https://www.crossref.org/schemas/crossref5.4.0.xsd\">\n";
 
         $xml .= "  <head>\n";
-        $timestamp = gmdate('YmdHis') . str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        $batchId = 'omp_' . $timestamp;
+        // Crossref uses a numeric version. Follow its UTC millisecond format and use a separate batch ID.
+        $timestamp = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('YmdHisv');
+        $batchId = 'omp_' . $timestamp . '_' . bin2hex(random_bytes(8));
         $xml .= "    <doi_batch_id>" . $batchId . "</doi_batch_id>\n";
         $xml .= "    <timestamp>" . $timestamp . "</timestamp>\n";
         $xml .= "    <depositor>\n";

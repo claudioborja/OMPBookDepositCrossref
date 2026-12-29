@@ -37,6 +37,8 @@ Las contraseñas configuradas antes mediante las variables de entorno siguen dis
 3. Usa **Enviar a pruebas** o **Enviar a producción**. Producción requiere marcar la confirmación del lote.
 4. Anota el identificador que muestra el plugin. Una respuesta HTTP 2xx indica recepción para procesamiento. Confirma el registro con el [informe de Crossref](https://www.crossref.org/documentation/register-maintain-records/verify-your-registration/). Si la conexión falla, busca el lote antes de reenviarlo.
 
+Cada XML nuevo usa una versión numérica de 17 dígitos en UTC y un identificador de lote independiente. Si Crossref rechaza un lote por la versión del envío, genera un XML nuevo antes de reenviar.
+
 El envío usa el [depósito XML por HTTPS de Crossref](https://www.crossref.org/documentation/register-maintain-records/direct-deposit-xml/https-post/). La licencia y procedencia de los esquemas se indican en [schemas/NOTICE.md](schemas/NOTICE.md).
 
 El desarrollo y la revisión técnica contaron con apoyo de herramientas de IA.

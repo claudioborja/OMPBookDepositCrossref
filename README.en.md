@@ -37,6 +37,8 @@ Passwords previously configured through environment variables remain available u
 3. Choose **Submit to test** or **Submit to production**. Production requires explicit confirmation.
 4. Keep the displayed batch ID. An HTTP 2xx response signals receipt for processing. Confirm registration in the [Crossref submission log](https://www.crossref.org/documentation/register-maintain-records/verify-your-registration/). If the connection fails, look up the batch before retrying.
 
+Each new XML file uses a 17-digit UTC version and a separate batch identifier. If Crossref rejects a batch because of its submission version, generate a new XML file before resubmitting.
+
 Direct deposit uses [Crossref HTTPS XML submission](https://www.crossref.org/documentation/register-maintain-records/direct-deposit-xml/https-post/). See [schemas/NOTICE.md](schemas/NOTICE.md) for schema attribution.
 
 AI tools assisted with development and technical review.
