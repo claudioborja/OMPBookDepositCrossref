@@ -74,7 +74,22 @@ Capturas del plugin en OMP 3.5.0-7, tomadas con Playwright y datos ficticios.
 2. Instala el paquete de `dist/` desde **Configuración → Plugins** o despliega su carpeta `OMPBookDepositCrossref` en `plugins/importexport/`. Si lo actualizas manualmente, registra la versión con el mecanismo de actualización de OMP y verifica que aparezca en **Herramientas → Importar/Exportar**.
 3. Abre **OMP Book Deposit Crossref** como gestor de la editorial o administrador del sitio.
 
-La versión [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) limita y reparte las consultas de seguimiento entre editoriales y protege la incorporación de lotes anteriores. El seguimiento de depósitos se probó con OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
+La versión [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) limita y reparte las consultas de seguimiento entre editoriales y protege la incorporación de lotes anteriores.
+
+## Matriz de compatibilidad con OMP
+
+| Versión de OMP | Plugin 1.4.0.0 | Evidencia |
+|---|---|---|
+| **3.5.0-7 LTS** | **Verificado** | Actualización del plugin desde 1.3.1.0, interfaz, permisos y cola de seguimiento probados en OMP con PHP 8.2 y MariaDB. |
+| 3.5.0-4 | Pendiente | El exportador XML original se probó en esta versión. |
+| Otros parches de 3.5.0 | Pendiente | La compatibilidad del plugin actual requiere una prueba en el parche específico. |
+| 3.4.0-8 y 3.4.0-13 | Incompatible | Sus versiones de PKP-LIB carecen de `HasTaskScheduler`. El exportador original se probó en 3.4.0-8. |
+| 3.3.0-25 LTS | Incompatible | Su versión de PKP-LIB carece de `HasTaskScheduler`. |
+| OMP 3.6, rama de desarrollo | Pendiente | La integración del plugin actual aún requiere pruebas. |
+
+Las pruebas de la versión actual cubren la generación y validación XML con el esquema Crossref 5.4.0. Las pruebas de depósito y seguimiento usaron respuestas simuladas de Crossref. Las pruebas del exportador original constan en el [README histórico](https://github.com/claudioborja/OMPBookDepositCrossref/blob/e9fa466f251d2bcd0081cf8e11e50233ae88da2c/README.md#compatibilidad-verificada).
+
+OMP 3.5 requiere **PHP 8.2 o superior**, con `mbstring`, `xml` e `intl`. El plugin usa DOM y libxml para validar el XML, cURL para el depósito directo y el programador de tareas de OMP para el seguimiento automático. [Requisitos de OMP 3.5](https://github.com/pkp/pkp-docs/blob/main/admin-guide/en/getting-started.md#system-requirements) · [Cambios del programador](https://github.com/pkp/pkp-docs/blob/main/dev/release-notebooks/en/3.5-release-notebook.md) · [Versiones publicadas por PKP](https://pkp.sfu.ca/software/omp/download/)
 
 ## Buscar, seleccionar y exportar
 

@@ -74,7 +74,22 @@ Captured with Playwright in OMP 3.5.0-7 using sample data. The screenshots show 
 2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
 3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
-Version [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) shares tracking capacity across presses and protects the import of earlier deposits. Deposit tracking was tested on **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
+Version [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) shares tracking capacity across presses and protects the import of earlier deposits.
+
+## OMP compatibility matrix
+
+| OMP version | Plugin 1.4.0.0 | Evidence |
+|---|---|---|
+| **3.5.0-7 LTS** | **Verified** | Plugin upgrade from 1.3.1.0, interface, permissions, and tracking queue tested in OMP with PHP 8.2 and MariaDB. |
+| 3.5.0-4 | Pending | The original XML exporter was tested on this release. |
+| Other 3.5.0 patches | Pending | The current plugin needs testing on the specific patch release. |
+| 3.4.0-8 and 3.4.0-13 | Incompatible | Their PKP-LIB versions lack `HasTaskScheduler`. The original exporter was tested on 3.4.0-8. |
+| 3.3.0-25 LTS | Incompatible | Its PKP-LIB version lacks `HasTaskScheduler`. |
+| OMP 3.6 development branch | Pending | The current plugin still needs integration testing. |
+
+Tests for the current release cover XML generation and validation against Crossref schema 5.4.0. Deposit and tracking tests used simulated Crossref responses. Original exporter tests are recorded in the [historical README](https://github.com/claudioborja/OMPBookDepositCrossref/blob/e9fa466f251d2bcd0081cf8e11e50233ae88da2c/README.md#compatibilidad-verificada).
+
+OMP 3.5 requires **PHP 8.2 or later** with `mbstring`, `xml`, and `intl`. The plugin uses DOM and libxml for XML validation, cURL for direct deposit, and the OMP task scheduler for automatic tracking. [OMP 3.5 requirements](https://github.com/pkp/pkp-docs/blob/main/admin-guide/en/getting-started.md#system-requirements) · [Scheduler changes](https://github.com/pkp/pkp-docs/blob/main/dev/release-notebooks/en/3.5-release-notebook.md) · [Official OMP releases](https://pkp.sfu.ca/software/omp/download/)
 
 ## Search, select, and export
 
