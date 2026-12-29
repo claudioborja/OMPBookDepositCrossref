@@ -6,6 +6,25 @@ Export published books and chapters from Open Monograph Press as Crossref 5.4.0 
 
 Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). With acknowledgment to Jorge Briceño of Editorial Unión Científica. [GPL v3](LICENSE).
 
+## Screenshots
+
+Captured with Playwright in OMP 3.5.0-7 using sample data. The screenshots show the Spanish interface.
+
+![Book selection, XML export, and submission to the test environment](docs/screenshots/seleccion-y-deposito.png)
+
+<details>
+<summary>View deposit history, batch results, lookup, and settings</summary>
+
+![Deposit history showing processed and pending batches](docs/screenshots/historial-de-depositos.png)
+
+![Batch results with totals and diagnostics by DOI](docs/screenshots/resultado-del-lote.png)
+
+![Form to look up and link an earlier batch](docs/screenshots/consultar-lote.png)
+
+![Connection settings for the Crossref test environment](docs/screenshots/configuracion-crossref.png)
+
+</details>
+
 ## Install or update
 
 1. Back up the installation and database.

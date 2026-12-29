@@ -6,6 +6,25 @@ Exporta metadatos de libros y capítulos publicados en Open Monograph Press a XM
 
 Desarrollado por Claudio Borja en [SOFTECAPPS S.A.S.](https://softecsa.com). Con reconocimiento a Jorge Briceño, de la Editorial Unión Científica. Licencia [GPL v3](LICENSE).
 
+## Capturas de pantalla
+
+Capturas del plugin en OMP 3.5.0-7, tomadas con Playwright y datos ficticios.
+
+![Selección de libros, exportación XML y envío al entorno de pruebas](docs/screenshots/seleccion-y-deposito.png)
+
+<details>
+<summary>Ver historial, resultado de un lote, consulta y configuración</summary>
+
+![Historial de depósitos con lotes procesados y pendientes](docs/screenshots/historial-de-depositos.png)
+
+![Resultado de un lote con totales y diagnósticos por DOI](docs/screenshots/resultado-del-lote.png)
+
+![Formulario para consultar y vincular un lote anterior](docs/screenshots/consultar-lote.png)
+
+![Configuración de la conexión a Crossref en el entorno de pruebas](docs/screenshots/configuracion-crossref.png)
+
+</details>
+
 ## Instalar o actualizar
 
 1. Haz un respaldo de la instalación y la base de datos.
