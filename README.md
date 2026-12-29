@@ -13,15 +13,58 @@ Capturas del plugin en OMP 3.5.0-7, tomadas con Playwright y datos ficticios.
 ![Selección de libros, exportación XML y envío al entorno de pruebas](docs/screenshots/seleccion-y-deposito.png)
 
 <details>
-<summary>Ver historial, resultado de un lote, consulta y configuración</summary>
+<summary>Libros y exportación XML</summary>
 
-![Historial de depósitos con lotes procesados y pendientes](docs/screenshots/historial-de-depositos.png)
+![Panel de filtros de monografías abierto](docs/screenshots/filtros-de-libros.png)
 
-![Resultado de un lote con totales y diagnósticos por DOI](docs/screenshots/resultado-del-lote.png)
+![Segunda página del listado con la selección conservada](docs/screenshots/paginacion-de-libros.png)
 
-![Formulario para consultar y vincular un lote anterior](docs/screenshots/consultar-lote.png)
+![Mensaje de validación al exportar sin seleccionar libros](docs/screenshots/validacion-de-exportacion.png)
 
-![Configuración de la conexión a Crossref en el entorno de pruebas](docs/screenshots/configuracion-crossref.png)
+</details>
+
+<details>
+<summary>Configuración y confirmación del envío</summary>
+
+![Configuración de la conexión de prueba a Crossref](docs/screenshots/configuracion-crossref.png)
+
+![Aviso de configuración guardada](docs/screenshots/configuracion-guardada.png)
+
+![Error al elegir simultáneamente quitar y reemplazar la contraseña](docs/screenshots/error-de-configuracion.png)
+
+![Exportación disponible con el envío directo pendiente de configuración](docs/screenshots/deposito-sin-configurar.png)
+
+![Confirmación de envío al entorno de producción](docs/screenshots/confirmacion-de-produccion.png)
+
+</details>
+
+<details>
+<summary>Historial y resultados de Crossref</summary>
+
+![Historial con lotes procesados y pendientes](docs/screenshots/historial-de-depositos.png)
+
+![Segunda página del historial de depósitos](docs/screenshots/paginacion-del-historial.png)
+
+![Lote pendiente con aviso de reintento](docs/screenshots/lote-pendiente.png)
+
+![Lote procesado correctamente](docs/screenshots/lote-aceptado.png)
+
+![Resultado parcial con diagnóstico por DOI](docs/screenshots/resultado-del-lote.png)
+
+![Lote rechazado por Crossref con el código HTTP](docs/screenshots/lote-rechazado.png)
+
+</details>
+
+<details>
+<summary>Consulta y limpieza del historial</summary>
+
+![Formulario de consulta y vinculación de lotes para el administrador](docs/screenshots/consultar-lote.png)
+
+![Formulario de consulta de lotes vinculados para el gestor](docs/screenshots/consulta-como-gestor.png)
+
+![Confirmación para vaciar el historial](docs/screenshots/confirmar-limpieza.png)
+
+![Historial vacío tras confirmar la limpieza](docs/screenshots/historial-vacio.png)
 
 </details>
 

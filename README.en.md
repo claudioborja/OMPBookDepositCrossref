@@ -13,15 +13,58 @@ Captured with Playwright in OMP 3.5.0-7 using sample data. The screenshots show 
 ![Book selection, XML export, and submission to the test environment](docs/screenshots/seleccion-y-deposito.png)
 
 <details>
-<summary>View deposit history, batch results, lookup, and settings</summary>
+<summary>Books and XML export</summary>
 
-![Deposit history showing processed and pending batches](docs/screenshots/historial-de-depositos.png)
+![Monograph filters panel open](docs/screenshots/filtros-de-libros.png)
 
-![Batch results with totals and diagnostics by DOI](docs/screenshots/resultado-del-lote.png)
+![Second page of the book list with the selection preserved](docs/screenshots/paginacion-de-libros.png)
 
-![Form to look up and link an earlier batch](docs/screenshots/consultar-lote.png)
+![Validation message when exporting without selecting books](docs/screenshots/validacion-de-exportacion.png)
 
-![Connection settings for the Crossref test environment](docs/screenshots/configuracion-crossref.png)
+</details>
+
+<details>
+<summary>Settings and deposit confirmation</summary>
+
+![Crossref test connection settings](docs/screenshots/configuracion-crossref.png)
+
+![Settings saved message](docs/screenshots/configuracion-guardada.png)
+
+![Validation message when both password actions are selected](docs/screenshots/error-de-configuracion.png)
+
+![XML export controls before direct deposit is configured](docs/screenshots/deposito-sin-configurar.png)
+
+![Production deposit confirmation control](docs/screenshots/confirmacion-de-produccion.png)
+
+</details>
+
+<details>
+<summary>Deposit history and Crossref results</summary>
+
+![History showing processed and pending deposits](docs/screenshots/historial-de-depositos.png)
+
+![Second page of the deposit history](docs/screenshots/paginacion-del-historial.png)
+
+![Pending batch with retry feedback](docs/screenshots/lote-pendiente.png)
+
+![Successfully processed batch](docs/screenshots/lote-aceptado.png)
+
+![Partial result with diagnostics by DOI](docs/screenshots/resultado-del-lote.png)
+
+![Rejected batch with the Crossref HTTP status](docs/screenshots/lote-rechazado.png)
+
+</details>
+
+<details>
+<summary>Batch lookup and history cleanup</summary>
+
+![Administrator form to look up and link a batch](docs/screenshots/consultar-lote.png)
+
+![Press manager form to look up linked batches](docs/screenshots/consulta-como-gestor.png)
+
+![Clear history confirmation](docs/screenshots/confirmar-limpieza.png)
+
+![Empty history after clearing it](docs/screenshots/historial-vacio.png)
 
 </details>
 
