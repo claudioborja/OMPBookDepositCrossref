@@ -12,7 +12,7 @@ Desarrollado por Claudio Borja en [SOFTECAPPS S.A.S.](https://softecsa.com). Con
 2. Instala el paquete de `dist/` desde **Configuración → Plugins** o despliega su carpeta `OMPBookDepositCrossref` en `plugins/importexport/`. Si lo actualizas manualmente, registra la versión con el mecanismo de actualización de OMP y verifica que aparezca en **Herramientas → Importar/Exportar**.
 3. Abre **OMP Book Deposit Crossref** como gestor de la editorial o administrador del sitio.
 
-La versión [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) está probada con OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
+La versión [1.3.0.0 para pruebas](dist/OMPBookDepositCrossref-1.3.0.0.tar.gz) incorpora el historial y el seguimiento de depósitos. Se probó la actualización desde la versión estable [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) en OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
 
 ## Buscar, seleccionar y exportar
 
@@ -34,7 +34,7 @@ La consulta de títulos requiere acceso HTTPS a `api.crossref.org` desde el serv
 
 La pantalla **Configuración** permite guardar el Login ID, el entorno y la contraseña de Crossref. El plugin cifra la contraseña con la clave de la aplicación de OMP y la guarda para el entorno elegido. La contraseña se puede reemplazar o quitar desde el formulario. Déjala vacía si quieres conservar la que ya está configurada.
 
-En **Login ID**, escribe `correo/rol` si usas credenciales personales. Si tu editorial usa credenciales compartidas, escribe el rol asignado por Crossref. El campo distingue mayúsculas y minúsculas. Si tu Login ID cambia entre entornos, actualízalo al cambiar de entorno.
+En **Login ID**, escribe `correo/rol` si usas credenciales personales. Si tu editorial usa credenciales compartidas, escribe el rol asignado por Crossref. El campo distingue mayúsculas y minúsculas. El plugin guarda un Login ID por entorno.
 
 Las contraseñas configuradas antes mediante las variables de entorno siguen disponibles hasta que guardes o quites una contraseña desde el formulario. Si usaste la rama 1.1 con una contraseña real, vuelve a introducirla. Al guardar se vacía el campo histórico de contraseña de la base activa.
 
@@ -43,10 +43,18 @@ Las contraseñas configuradas antes mediante las variables de entorno siguen dis
 1. Configura primero el entorno de pruebas y selecciona los libros.
 2. Descarga el XML si quieres revisarlo antes del envío.
 3. Usa **Enviar a pruebas** o **Enviar a producción**. Producción requiere marcar la confirmación del lote.
-4. Anota el identificador que muestra el plugin. Una respuesta HTTP 2xx indica recepción para procesamiento. Confirma el registro con el [informe de Crossref](https://www.crossref.org/documentation/register-maintain-records/verify-your-registration/). Si la conexión falla, busca el lote antes de reenviarlo.
+4. Abre el detalle del lote en **Historial de depósitos**. El HTTP 2xx indica recepción para procesamiento. El resultado final aparece cuando Crossref publica su informe.
 
 Cada XML nuevo usa una versión numérica de 17 dígitos en UTC y un identificador de lote independiente. Si Crossref rechaza un lote por la versión del envío, genera un XML nuevo antes de reenviar.
 
 El envío usa el [depósito XML por HTTPS de Crossref](https://www.crossref.org/documentation/register-maintain-records/direct-deposit-xml/https-post/). La licencia y procedencia de los esquemas se indican en [schemas/NOTICE.md](schemas/NOTICE.md).
+
+## Seguimiento de depósitos
+
+El historial muestra los lotes más recientes primero, con 10 por página. El detalle indica el entorno, el identificador de Crossref, los totales de éxitos, avisos y fallos, y los mensajes de diagnóstico por registro. El informe puede incluir un error de todo el lote. Los estados de los DOI de OMP se gestionan por separado.
+
+Con el programador de tareas de OMP activo, el plugin revisa los lotes pendientes cada cinco minutos, con intervalos mayores ante errores temporales. La consulta usa el [servicio de informes de Crossref](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) y las credenciales guardadas para el entorno del lote. Tras siete días sin informe final, puedes seguir consultándolo con **Actualizar estado**. Para un envío anterior del plugin, abre **Consultar un lote anterior** e indica su archivo XML y el entorno donde se envió. Ambas acciones solo consultan el informe, incluso si el envío original perdió la conexión.
+
+La instalación o actualización mediante OMP crea la tabla del historial.
 
 El desarrollo y la revisión técnica contaron con apoyo de herramientas de IA.

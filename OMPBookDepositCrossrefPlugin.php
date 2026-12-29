@@ -4,6 +4,11 @@ namespace APP\plugins\importexport\OMPBookDepositCrossref;
 
 use APP\components\listPanels\SubmissionsListPanel;
 use APP\facades\Repo;
+use APP\plugins\importexport\OMPBookDepositCrossref\classes\CreateDepositTracking;
+use APP\plugins\importexport\OMPBookDepositCrossref\classes\DepositTracker;
+use APP\plugins\importexport\OMPBookDepositCrossref\classes\PollCrossrefDeposits;
+use PKP\plugins\interfaces\HasTaskScheduler;
+use PKP\scheduledTask\PKPScheduler;
 use PKP\plugins\ImportExportPlugin;
 use PKP\submission\PKPSubmission;
 
@@ -20,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\ConnectionException;
 
-class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
+class OMPBookDepositCrossrefPlugin extends ImportExportPlugin implements HasTaskScheduler
 {
     /**
      * @see Plugin::register()
@@ -54,6 +59,31 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         return __('plugins.importexport.OMPBookDepositCrossref.description');
     }
 
+    public function getInstallMigration(): CreateDepositTracking
+    {
+        return new CreateDepositTracking();
+    }
+
+    public function registerSchedules(PKPScheduler $scheduler): void
+    {
+        $scheduler->addSchedule(new PollCrossrefDeposits($this))
+            ->everyFiveMinutes()
+            ->withoutOverlapping()
+            ->when(fn () => (new DepositTracker())->isAvailable());
+    }
+
+    public function pollPendingDeposits(): void
+    {
+        $tracker = new DepositTracker();
+        if (!$tracker->isAvailable()) {
+            return;
+        }
+
+        foreach ($tracker->due() as $batch) {
+            $this->refreshDeposit($tracker, $batch);
+        }
+    }
+
     private const MAX_BOOKS = 100;
     private const TRANSLATION = 'plugins.importexport.OMPBookDepositCrossref.';
 
@@ -69,7 +99,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $operation = array_shift($args);
         $contextId = (int) $context->getId();
         $environment = $this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test';
-        $loginId = (string) $this->getSetting($contextId, 'crossrefLoginId');
+        $loginId = $this->getLoginId($contextId, $environment);
         $assetUrl = $request->getBaseUrl() . '/' . $this->getPluginPath();
         $template->addStyleSheet('ompBookDepositCrossref', $assetUrl . '/styles.css?v=' . filemtime(__DIR__ . '/styles.css'), ['contexts' => ['backend']]);
         $template->assign([
@@ -107,6 +137,13 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                     'catalogBookUrl' => $request->url(null, 'catalog', 'book', ['__crossref_book_id__']),
                 ]);
                 $template->display($this->getTemplateResource('index.tpl'));
+                return;
+
+            case 'history':
+            case 'batch':
+            case 'trackExisting':
+            case 'refreshBatch':
+                $this->displayTracking($operation, $request, $contextId, $environment, $template);
                 return;
 
             case 'settings':
@@ -147,6 +184,93 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             default:
                 throw new NotFoundHttpException();
         }
+    }
+
+    private function displayTracking(string $operation, $request, int $contextId, string $environment, $template): void
+    {
+        header('Cache-Control: no-store');
+        $tracker = new DepositTracker();
+        if (!$tracker->isAvailable()) {
+            $this->renderResult($template, ['message' => __(self::TRANSLATION . 'trackingNeedsUpgrade')]);
+            return;
+        }
+
+        if ($operation === 'history') {
+            $page = filter_var($request->getUserVar('historyPage'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+            $history = $tracker->paginate($contextId, $page);
+            $history['items'] = $history['items']->map($this->presentBatch(...))->all();
+            $template->assign($history + ['trackingPluginName' => $this->getName()]);
+            $template->display($this->getTemplateResource('history.tpl'));
+            return;
+        }
+
+        if ($operation === 'trackExisting' || $operation === 'refreshBatch') {
+            $this->requirePost($request);
+        }
+        $batchId = $request->getUserVar('batchId');
+        $environment = $request->getUserVar('trackingEnvironment') ?? $environment;
+        if ($operation === 'trackExisting' && is_string($batchId)) {
+            $batchId = preg_replace('/\.xml\z/i', '', $batchId);
+            $environment = $request->getUserVar('trackEnvironment');
+        }
+        if (!is_string($batchId) || !preg_match('/\Aomp_[0-9]{14,20}(?:_[a-f0-9]{16})?\z/', $batchId)
+            || !in_array($environment, ['live', 'test'], true)) {
+            $this->renderResult($template, ['message' => __(self::TRANSLATION . 'invalidTrackingBatch')]);
+            return;
+        }
+
+        if ($operation === 'trackExisting') {
+            $tracker->trackExisting($contextId, $batchId, $environment);
+        }
+        $batch = $tracker->find($contextId, $environment, $batchId);
+        if (!$batch) {
+            throw new NotFoundHttpException();
+        }
+
+        if ($operation !== 'batch') {
+            $this->refreshDeposit($tracker, $batch, true);
+            $request->redirect(null, null, null, ['plugin', $this->getName(), 'batch'], ['batchId' => $batchId, 'trackingEnvironment' => $environment]);
+            return;
+        }
+
+        $template->assign([
+            'batch' => $this->presentBatch($batch),
+            'diagnostics' => json_decode($batch->diagnostics ?? '[]', true) ?: [],
+            'canRefresh' => in_array($batch->state, [...DepositTracker::PENDING, 'expired'], true),
+        ]);
+        $template->display($this->getTemplateResource('batch.tpl'));
+    }
+
+    private function presentBatch(\stdClass $batch): array
+    {
+        $state = $batch->state;
+        if ($state === 'completed') {
+            $state = match (true) {
+                $batch->failure_count > 0 && ($batch->success_count > 0 || $batch->warning_count > 0) => 'partial',
+                $batch->failure_count > 0 => 'failed',
+                $batch->warning_count > 0 => 'warnings',
+                $batch->success_count > 0 => 'success',
+                default => 'completed',
+            };
+        }
+        return (array) $batch + ['trackingStateKey' => self::TRANSLATION . 'trackingState.' . $state];
+    }
+
+    private function refreshDeposit(DepositTracker $tracker, \stdClass $batch, bool $manual = false): void
+    {
+        $contextId = (int) $batch->context_id;
+        $environment = $batch->environment;
+        $tracker->refresh($batch, $this->getLoginId($contextId, $environment), $this->getPassword($contextId, $environment), $manual);
+    }
+
+    private function getLoginId(int $contextId, string $environment): string
+    {
+        $stored = $this->getSetting($contextId, 'crossref' . ucfirst($environment) . 'LoginId');
+        if ($stored === null && $environment === ($this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test')) {
+            $stored = $this->getSetting($contextId, 'crossrefLoginId');
+        }
+
+        return trim((string) $stored);
     }
 
     private function requirePost($request): void
@@ -242,7 +366,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             if ($seriesId) {
                 $series = \APP\facades\Repo::section()->get((int) $seriesId, (int) $context->getId());
                 if ($series && !$series->getOnlineISSN() && !$series->getPrintISSN()) {
-                    $series = null; // ISSN required for series_metadata — fall back to book_metadata
+                    $series = null; // ISSN required for series_metadata â€” fall back to book_metadata
                 }
             }
 
@@ -342,7 +466,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
                 $xml .= "      <content_item component_type=\"chapter\" language=\"{$bookLanguage}\">\n";
 
                 // XSD sequence for content_item:
-                // contributors → titles → abstract → component_number → publication_date → pages → doi_data
+                // contributors â†’ titles â†’ abstract â†’ component_number â†’ publication_date â†’ pages â†’ doi_data
 
                 // Chapter contributors
                 $xml .= $this->buildContributorsXml($chapter->getAuthors(), '        ');
@@ -569,8 +693,14 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
 
         $contextId = (int) $context->getId();
         DB::transaction(function () use ($contextId, $environment, $loginId, $encrypted, $removePassword) {
+            // Keep the previous Login ID available to the scheduler when switching environments.
+            $previous = $this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test';
+            if ($previous !== $environment && $this->getSetting($contextId, 'crossref' . ucfirst($previous) . 'LoginId') === null) {
+                $this->updateSetting($contextId, 'crossref' . ucfirst($previous) . 'LoginId', $this->getLoginId($contextId, $previous), 'string');
+            }
             $this->updateSetting($contextId, 'crossrefEnvironment', $environment, 'string');
             $this->updateSetting($contextId, 'crossrefLoginId', trim($loginId), 'string');
+            $this->updateSetting($contextId, 'crossref' . ucfirst($environment) . 'LoginId', trim($loginId), 'string');
             if ($encrypted !== null || $removePassword) {
                 $this->updateSetting($contextId, $this->passwordSettingName($environment), $encrypted ?? '', 'string');
             }
@@ -584,7 +714,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
     {
         $contextId = (int) $context->getId();
         $environment = $this->getSetting($contextId, 'crossrefEnvironment') === 'live' ? 'live' : 'test';
-        $loginId = trim((string) $this->getSetting($contextId, 'crossrefLoginId'));
+        $loginId = $this->getLoginId($contextId, $environment);
         $password = $this->getPassword($contextId, $environment);
         if ($loginId === '' || $password === '') {
             throw new \DomainException(__(self::TRANSLATION . 'depositMissingCredentials'));
@@ -594,9 +724,16 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
             throw new \DomainException(__(self::TRANSLATION . 'confirmEnvironment'));
         }
 
+        $tracker = new DepositTracker();
+        if (!$tracker->isAvailable()) {
+            throw new \DomainException(__(self::TRANSLATION . 'trackingNeedsUpgrade'));
+        }
+
         $batch = $this->buildCrossrefBatchXml($submissionIds, $context, $request);
+        $tracker->begin($contextId, $batch['id'], $environment);
         $result = $this->sendBatch($batch, $loginId, $password, $environment);
-        $this->renderResult(TemplateManager::getManager($request), $result);
+        $tracker->recordSubmissionReply($contextId, $environment, $batch['id'], $result['status'], $result['submissionId']);
+        $request->redirect(null, null, null, ['plugin', $this->getName(), 'batch'], ['batchId' => $batch['id'], 'trackingEnvironment' => $environment]);
     }
 
     protected function sendBatch(array $batch, string $loginId, string $password, string $environment): array
@@ -629,7 +766,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         unset($curl);
 
         $submissionId = null;
-        if (is_string($response) && preg_match('/submission\s*(?:id|identifier)\s*[:=#]\s*(\d+)/i', strip_tags($response), $match)) {
+        if (is_string($response) && preg_match('/submission\s*(?:id|identifier)\s*[:=#]\s*([0-9]{1,20})(?![0-9])/i', strip_tags($response), $match)) {
             $submissionId = $match[1];
         }
         $message = $response === false
@@ -816,7 +953,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
         $firstPage = '';
         $lastPage = '';
 
-        if (preg_match('/^([[:alnum:]]+)\s*[-–]{1,2}\s*([[:alnum:]]+)$/u', $firstSegment, $matches)) {
+        if (preg_match('/^([[:alnum:]]+)\s*[-â€“]{1,2}\s*([[:alnum:]]+)$/u', $firstSegment, $matches)) {
             $firstPage = $matches[1];
             $lastPage = $matches[2];
         } elseif (preg_match('/^([[:alnum:]]+)$/u', $firstSegment, $matches)) {
@@ -979,7 +1116,7 @@ class OMPBookDepositCrossrefPlugin extends ImportExportPlugin
      */
     public function executeCLI($scriptName, &$args)
     {
-        die("Esta función de CLI aún no está implementada.\n");
+        die("Esta funciÃ³n de CLI aÃºn no estÃ¡ implementada.\n");
     }
 
     /**

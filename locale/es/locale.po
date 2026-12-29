@@ -180,3 +180,90 @@ msgstr "El libro {$id} tiene registrado en Crossref el título «{$title}», que
 
 msgid "plugins.importexport.OMPBookDepositCrossref.crossrefTitlesUnavailable"
 msgstr "No se pudieron consultar los títulos registrados en Crossref. Inténtalo de nuevo antes de exportar o enviar este lote."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingHistory"
+msgstr "Historial de depósitos"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingOverview"
+msgstr "Consulta los resultados de procesamiento confirmados por Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingFilename"
+msgstr "Archivo XML"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingStatus"
+msgstr "Estado"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingCreated"
+msgstr "Añadido al historial (UTC)"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingEmpty"
+msgstr "Todavía no hay lotes en el historial."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingPage"
+msgstr "Página {$page} de {$lastPage}"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackExistingTitle"
+msgstr "Consultar un lote anterior"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackExistingHelp"
+msgstr "Escribe el nombre exacto del XML enviado por este plugin."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackExistingButton"
+msgstr "Añadir y consultar"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingRefresh"
+msgstr "Consultar ahora"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingChecked"
+msgstr "Última consulta (UTC)"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingSubmissionHttp"
+msgstr "Respuesta HTTP del envío"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingLookupHttp"
+msgstr "Respuesta HTTP de la consulta"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingTotals"
+msgstr "Resultado confirmado"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingCounts"
+msgstr "{$total} registros, {$success} exitosos, {$warnings} advertencias, {$failed} fallidos."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingDiagnostics"
+msgstr "Resultado por DOI"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingNeedsUpgrade"
+msgstr "El historial requiere la actualización de la base de datos del plugin. Completa la instalación o actualización de esta versión de OMP Book Deposit Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidTrackingBatch"
+msgstr "Comprueba el nombre del lote y el entorno de Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.sending"
+msgstr "Envío iniciado. Pendiente de confirmación."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.queued"
+msgstr "Recibido por Crossref. En espera del informe final."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.unconfirmed"
+msgstr "Recepción sin confirmar. Buscando el informe por nombre de archivo."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.rejected"
+msgstr "Crossref rechazó la solicitud de envío."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.expired"
+msgstr "Terminó el seguimiento automático. Puedes consultar el lote manualmente."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.completed"
+msgstr "Procesamiento completado"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.success"
+msgstr "Crossref confirmó el registro o actualización."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.warnings"
+msgstr "Crossref completó el lote con advertencias."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.partial"
+msgstr "El informe contiene registros procesados y fallidos."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.failed"
+msgstr "El lote falló según el informe de Crossref."

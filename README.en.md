@@ -12,7 +12,7 @@ Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). With ac
 2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
 3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
-Version [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) was tested with **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
+Version [1.3.0.0 for testing](dist/OMPBookDepositCrossref-1.3.0.0.tar.gz) adds deposit history and tracking. Upgrading from the stable [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) release was tested on **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
 
 ## Search, select, and export
 
@@ -34,7 +34,7 @@ The title lookup requires HTTPS access to `api.crossref.org` from the OMP server
 
 The **Settings** screen lets you save the Crossref Login ID, environment, and password. The plugin encrypts the password with the OMP application key and stores it for the selected environment. Use Settings to replace or remove it. Leave the password field blank to keep the current password.
 
-For **Login ID**, enter `email/role` for personal credentials. For shared credentials, enter the role assigned by Crossref. The field is case sensitive. If your Login ID differs between environments, update it when switching environments.
+For **Login ID**, enter `email/role` for personal credentials. For shared credentials, enter the role assigned by Crossref. The field is case sensitive. The plugin stores a Login ID for each environment.
 
 Passwords previously configured through environment variables remain available until you save or remove a password through Settings. If you used the 1.1 branch with a real password, enter it again. Saving clears the legacy password field in the active database.
 
@@ -43,10 +43,18 @@ Passwords previously configured through environment variables remain available u
 1. Configure the test environment first and select the books.
 2. Download XML if you want to inspect the batch before submission.
 3. Choose **Submit to test** or **Submit to production**. Production requires explicit confirmation.
-4. Keep the displayed batch ID. An HTTP 2xx response signals receipt for processing. Confirm registration in the [Crossref submission log](https://www.crossref.org/documentation/register-maintain-records/verify-your-registration/). If the connection fails, look up the batch before retrying.
+4. Open the batch details in **Deposit history**. HTTP 2xx indicates receipt for processing. The final result appears once Crossref publishes its report.
 
 Each new XML file uses a 17-digit UTC version and a separate batch identifier. If Crossref rejects a batch because of its submission version, generate a new XML file before resubmitting.
 
 Direct deposit uses [Crossref HTTPS XML submission](https://www.crossref.org/documentation/register-maintain-records/direct-deposit-xml/https-post/). See [schemas/NOTICE.md](schemas/NOTICE.md) for schema attribution.
+
+## Deposit tracking
+
+The history lists the most recent batches first, with 10 per page. Batch details show the environment, Crossref submission ID, success, warning and failure counts, and diagnostic messages by record. The report can include a batch-level error. OMP DOI statuses are managed separately.
+
+When the OMP task scheduler is enabled, the plugin checks pending batches every five minutes, with longer intervals after temporary errors. It uses the [Crossref reporting service](https://support.crossref.org/hc/en-us/articles/217515926-Using-HTTPS-to-retrieve-logs) and the credentials saved for the batch's environment. After seven days without a final report, you can continue checking with **Refresh status**. To recover a previous plugin submission, use **Look up an earlier batch** and enter its XML filename and the environment it was sent to. Both actions only retrieve reports, even if the connection failed on the original submission.
+
+Installing or upgrading the plugin through OMP creates the history table.
 
 AI tools assisted with development and technical review.

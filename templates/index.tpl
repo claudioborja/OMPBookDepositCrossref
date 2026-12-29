@@ -29,10 +29,13 @@
                 <h1 class="app__pageHeading">{$pageTitle|escape}</h1>
                 <p>{translate key="plugins.importexport.OMPBookDepositCrossref.selectBooks"}</p>
             </div>
+            <nav class="ompCrossref__buttons">
+            <a class="pkp_button" href="{plugin_url path="history"}">{translate key="plugins.importexport.OMPBookDepositCrossref.trackingHistory"}</a>
             <a class="pkp_button" href="{plugin_url path="settings"}">
-                {translate key="plugins.importexport.OMPBookDepositCrossref.configTab"}
-            </a>
-        </header>
+                    {translate key="plugins.importexport.OMPBookDepositCrossref.configTab"}
+                </a>
+            </nav>
+    </header>
 
         <form id="ompCrossrefBatchForm" action="{plugin_url path="exportSubmissionsBounce"}" method="post">
             {csrf}

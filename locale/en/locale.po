@@ -180,3 +180,90 @@ msgstr "Book {$id} is registered in Crossref as “{$title}”, which does not m
 
 msgid "plugins.importexport.OMPBookDepositCrossref.crossrefTitlesUnavailable"
 msgstr "Registered Crossref titles could not be checked. Try again before exporting or submitting this batch."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingHistory"
+msgstr "Deposit history"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingOverview"
+msgstr "Check the processing results confirmed by Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingFilename"
+msgstr "XML filename"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingStatus"
+msgstr "Status"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingCreated"
+msgstr "Added to history (UTC)"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingEmpty"
+msgstr "There are no batches in the history yet."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingPage"
+msgstr "Page {$page} of {$lastPage}"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackExistingTitle"
+msgstr "Look up a previous batch"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackExistingHelp"
+msgstr "Enter the exact filename submitted by this plugin."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackExistingButton"
+msgstr "Add and check"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingRefresh"
+msgstr "Check now"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingChecked"
+msgstr "Last checked (UTC)"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingSubmissionHttp"
+msgstr "Submission HTTP status"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingLookupHttp"
+msgstr "Lookup HTTP status"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingTotals"
+msgstr "Confirmed result"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingCounts"
+msgstr "{$total} records, {$success} successes, {$warnings} warnings, {$failed} failures."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingDiagnostics"
+msgstr "Result by DOI"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingNeedsUpgrade"
+msgstr "Deposit history requires the plugin database upgrade. Finish installing or upgrading this version of OMP Book Deposit Crossref."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.invalidTrackingBatch"
+msgstr "Check the batch filename and Crossref environment."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.sending"
+msgstr "Submission started. Confirmation pending."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.queued"
+msgstr "Received by Crossref. Waiting for the final report."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.unconfirmed"
+msgstr "Receipt unconfirmed. Looking up the report by filename."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.rejected"
+msgstr "Crossref rejected the submission request."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.expired"
+msgstr "Automatic tracking ended. You can still check the batch manually."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.completed"
+msgstr "Processing completed"
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.success"
+msgstr "Crossref confirmed registration or update."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.warnings"
+msgstr "Crossref completed the batch with warnings."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.partial"
+msgstr "The report contains both processed and failed records."
+
+msgid "plugins.importexport.OMPBookDepositCrossref.trackingState.failed"
+msgstr "The batch failed according to the Crossref report."

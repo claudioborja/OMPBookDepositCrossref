@@ -138,3 +138,17 @@
         min-width: 0;
     }
 }
+
+.ompCrossref__trackingList { overflow-x: auto; margin-bottom: 1rem; border: 1px solid #ccd5df; background: #fff; }
+.ompCrossref__trackingList table { width: 100%; border-collapse: collapse; text-align: start; }
+.ompCrossref__trackingList th, .ompCrossref__trackingList td {
+    padding: .55rem .75rem;
+    border-bottom: 1px solid #e2e8ee;
+    text-align: start;
+    vertical-align: top;
+}
+.ompCrossref__trackForm { margin-top: 1rem; }
+.ompCrossref__trackForm h2 { margin: 0; }
+.ompCrossref__diagnostics { display: grid; gap: .65rem; list-style: none; padding: 0; }
+.ompCrossref__diagnostics li { padding: .65rem .85rem; background: #fff; border: 1px solid #ccd5df; overflow-wrap: anywhere; }
+.ompCrossref__diagnostics p { margin: .2rem 0 0; }
