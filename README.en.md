@@ -12,7 +12,7 @@ Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). [GPL v3
 2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
 3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
-Version 1.2 targets **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
+Version [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) was tested with **OMP 3.5.0-7**. It requires PHP 8.1 or newer with DOM and libxml. Direct deposit also requires cURL. OMP 3.4.0-8 and 3.5.0-4 were tested with the original exporter. End-to-end compatibility for version 1.2 on those older versions has yet to be verified.
 
 ## Search, select, and export
 
@@ -20,11 +20,15 @@ The list requests **10 published books per page, newest record first** from the 
 
 **Export XML** validates and downloads the batch. Each selected book must be published, belong to the current press, and have a DOI or at least one chapter with a DOI. Invalid batches show an error before download.
 
-The book and chapter language comes from the OMP **Submission Language** field. The abstract uses that language if it is available and is tagged with the language of the exported text.
+The XML supports standalone books, edited volumes, series with an ISSN, and chapters. It includes contributor roles, ORCID, affiliations, JATS abstracts, ISBNs, pages, and book references when available. The exporter removes labels such as “ISBN” and separators from the identifier. A series without an ISSN is exported as a standalone book. The [official XSD](https://www.crossref.org/schemas/crossref5.4.0.xsd) is validated locally.
 
-For an already registered book DOI, the plugin checks the public Crossref title and preserves it if it matches a title in OMP. The batch identifies any book whose titles do not match. This lookup uses the public API without deposit credentials.
+## Submission language and registered title
 
-The XML supports standalone books, edited volumes, series with an ISSN, and chapters. It includes contributor roles, ORCID, affiliations, JATS abstracts, ISBNs, pages, and book references when available. A series without an ISSN is exported as a standalone book. The [official XSD](https://www.crossref.org/schemas/crossref5.4.0.xsd) is validated locally.
+- **Submission language.** The book and chapter `language` attribute comes from the book's **Submission Language** field in OMP. A Spanish book exports as `language="es"` in every OMP interface language. If the submission has no language, the exporter uses the press's primary language.
+- **Abstract.** The abstract in the submission language is preferred when available. If the exporter uses another translation, `xml:lang` identifies the language of the text included.
+- **Registered title.** For an already registered book DOI, the plugin checks the public Crossref API and preserves the registered title if it matches a title variant in OMP. A book can therefore retain its registered English title while exporting with `language="es"`. If none of the titles match, the batch reports the book that needs review.
+
+The title lookup requires HTTPS access to `api.crossref.org` from the OMP server and uses the public DOI without sending deposit credentials.
 
 ## Configure direct deposit
 

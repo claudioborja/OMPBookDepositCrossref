@@ -12,7 +12,7 @@ Desarrollado por Claudio Borja en [SOFTECAPPS S.A.S.](https://softecsa.com). Lic
 2. Instala el paquete de `dist/` desde **Configuración → Plugins** o despliega su carpeta `OMPBookDepositCrossref` en `plugins/importexport/`. Si lo actualizas manualmente, registra la versión con el mecanismo de actualización de OMP y verifica que aparezca en **Herramientas → Importar/Exportar**.
 3. Abre **OMP Book Deposit Crossref** como gestor de la editorial o administrador del sitio.
 
-La versión 1.2 se orienta a OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
+La versión [1.2.2.1](dist/OMPBookDepositCrossref-1.2.2.1.tar.gz) está probada con OMP **3.5.0-7**. Requiere PHP 8.1 o superior con DOM y libxml. Para depósito directo habilita también cURL. OMP 3.4.0-8 y 3.5.0-4 se probaron con el exportador original. La compatibilidad integral de la versión 1.2 con esas versiones anteriores queda pendiente.
 
 ## Buscar, seleccionar y exportar
 
@@ -20,11 +20,15 @@ El listado solicita **10 libros publicados por página, con el último registro 
 
 **Exportar XML** valida el lote y lo descarga. El plugin comprueba que cada libro publicado pertenezca a la editorial activa y que tenga DOI propio o al menos un capítulo con DOI. Un lote inválido muestra el error antes de descargarlo.
 
-El idioma del libro y sus capítulos se toma del campo **Submission Language** de OMP. En el XML el código `es` representa español y `en` representa inglés. El resumen usa ese idioma si está disponible y se etiqueta con el idioma del texto exportado.
+El XML incluye monografías, volúmenes colectivos, series con ISSN y capítulos. Cuando existen, incorpora contribuyentes, ORCID, afiliaciones, resúmenes JATS, ISBN, páginas y referencias del libro. El plugin quita etiquetas como «ISBN» y separadores al exportar el identificador. Una serie sin ISSN se exporta como libro independiente. El [esquema oficial](https://www.crossref.org/schemas/crossref5.4.0.xsd) se valida localmente.
 
-Para un DOI de libro ya registrado, el plugin consulta el título público en Crossref y lo conserva si coincide con una traducción en OMP. Si no coincide, el lote indica qué libro debes revisar. La consulta de títulos se hace sin credenciales de depósito.
+## Idioma del libro y título registrado
 
-El XML incluye monografías, volúmenes colectivos, series con ISSN y capítulos. Cuando existen, incorpora contribuyentes, ORCID, afiliaciones, resúmenes JATS, ISBN, páginas y referencias del libro. Una serie sin ISSN se exporta como libro independiente. El [esquema oficial](https://www.crossref.org/schemas/crossref5.4.0.xsd) se valida localmente.
+- **Idioma del envío.** El atributo `language` del libro y sus capítulos toma el valor de **Submission Language** de ese libro en OMP. Un libro en español se exporta con `language="es"` con cualquier idioma de interfaz de OMP. Si el libro carece de ese valor, se usa el idioma principal de la editorial.
+- **Resumen.** Se usa el resumen en el idioma del envío cuando está disponible. Si se exporta una traducción alternativa, `xml:lang` indica el idioma del texto incluido.
+- **Título registrado.** Para un DOI de libro ya registrado, el plugin consulta la API pública de Crossref y conserva el título registrado si coincide con una variante en OMP. Así, un libro puede conservar su título registrado en inglés y llevar `language="es"`. Si el título registrado difiere de todas las variantes, el lote identifica el libro que debe revisarse.
+
+La consulta de títulos requiere acceso HTTPS a `api.crossref.org` desde el servidor de OMP y usa el DOI público sin enviar credenciales de depósito.
 
 ## Configurar el depósito directo
 
