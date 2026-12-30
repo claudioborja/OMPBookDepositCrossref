@@ -4,7 +4,23 @@
 
 Export published books and chapters from Open Monograph Press as Crossref 5.4.0 XML. Download the batch for manual upload or submit it to the Crossref test or production service from OMP.
 
-Developed by Claudio Borja at [SOFTECAPPS S.A.S.](https://softecsa.com). With acknowledgment to Jorge Briceño of Editorial Unión Científica. [GPL v3](LICENSE).
+Licensed under [GPL v3](LICENSE).
+
+## Credits
+
+- **Claudio Xavier Borja Saltos** — [SOFTECAPPS S.A.S.](https://softecsa.com)
+
+  Software development, architecture, implementation, and technical testing.
+
+  [ORCID 0009-0008-6938-9399](https://orcid.org/0009-0008-6938-9399)
+
+- **Jorge Alexander Briceño Carrasquel, PhD** — Editorial Unión Científica EUC S.A.S.
+
+  Conceptualization, definition of editorial requirements, guidance on scholarly metadata, functional validation, and evaluation of editorial workflows.
+
+  [ORCID 0000-0002-0692-1228](https://orcid.org/0000-0002-0692-1228)
+
+This project grew out of a collaboration between SOFTECAPPS S.A.S. and Editorial Unión Científica EUC S.A.S. to contribute to open scholarly publishing infrastructure.
 
 ## Screenshots
 

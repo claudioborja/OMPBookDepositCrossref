@@ -4,7 +4,23 @@
 
 Exporta metadatos de libros y capítulos publicados en Open Monograph Press a XML Crossref 5.4.0. Puedes descargar el lote para subirlo manualmente o enviarlo a los entornos de pruebas y producción de Crossref desde OMP.
 
-Desarrollado por Claudio Borja en [SOFTECAPPS S.A.S.](https://softecsa.com). Con reconocimiento a Jorge Briceño, de la Editorial Unión Científica. Licencia [GPL v3](LICENSE).
+Licencia [GPL v3](LICENSE).
+
+## Créditos
+
+- **Claudio Xavier Borja Saltos** — [SOFTECAPPS S.A.S.](https://softecsa.com)
+
+  Desarrollo de software, arquitectura, implementación y pruebas técnicas.
+
+  [ORCID 0009-0008-6938-9399](https://orcid.org/0009-0008-6938-9399)
+
+- **Jorge Alexander Briceño Carrasquel, PhD** — Editorial Unión Científica EUC S.A.S.
+
+  Conceptualización, definición de requisitos editoriales, asesoramiento sobre metadatos científicos, validación funcional y evaluación de los flujos de trabajo editoriales.
+
+  [ORCID 0000-0002-0692-1228](https://orcid.org/0000-0002-0692-1228)
+
+Este proyecto surge de la colaboración entre SOFTECAPPS S.A.S. y Editorial Unión Científica EUC S.A.S., como contribución a la infraestructura de publicación científica abierta.
 
 ## Capturas de pantalla
 
