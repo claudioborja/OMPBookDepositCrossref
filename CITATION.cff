@@ -12,6 +12,7 @@ authors:
     orcid: "https://orcid.org/0009-0008-6938-9399"
 version: "1.4.0.0"
 date-released: "2026-12-29"
+doi: "10.5281/zenodo.25773104"
 commit: a63c557bd077b11023c0afdf4841a6b7f1064d5f
 url: "https://github.com/claudioborja/OMPBookDepositCrossref"
 repository-code: "https://github.com/claudioborja/OMPBookDepositCrossref"
