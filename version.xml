@@ -4,15 +4,15 @@
   * plugins/importexport/OMPBookDepositCrossref/version.xml
   *
   * Copyright (c) 2026
-  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
+  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
   *
   * Plugin definition.
   -->
 <version>
     <application>OMPBookDepositCrossref</application>
     <type>plugins.importexport</type>
-    <release>1.4.0.0</release>
-    <date>2026-12-29</date>
+    <release>1.4.0.1</release>
+    <date>2026-12-30</date>
     <lazy-load>0</lazy-load>
     <!-- En OMP 3.4 la clase se declara explícitamente -->
     <class>APP\plugins\importexport\OMPBookDepositCrossref\OMPBookDepositCrossrefPlugin</class>

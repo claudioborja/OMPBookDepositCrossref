@@ -90,6 +90,8 @@ Capturas del plugin en OMP 3.5.0-7, tomadas con Playwright y datos ficticios.
 2. Instala el paquete de `dist/` desde **Configuración → Plugins** o despliega su carpeta `OMPBookDepositCrossref` en `plugins/importexport/`. Si lo actualizas manualmente, registra la versión con el mecanismo de actualización de OMP y verifica que aparezca en **Herramientas → Importar/Exportar**.
 3. Abre **OMP Book Deposit Crossref** como gestor de la editorial o administrador del sitio.
 
+La versión [1.4.0.1](https://github.com/claudioborja/OMPBookDepositCrossref/releases/tag/v1.4.0.1) incluye el texto completo de la licencia GPL. Mantiene el código y la compatibilidad de 1.4.0.0.
+
 La versión [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) limita y reparte las consultas de seguimiento entre editoriales y protege la incorporación de lotes anteriores.
 
 ## Matriz de compatibilidad con OMP
@@ -164,3 +166,7 @@ php -d allow_url_fopen=0 tests/SubmissionReportTest.php
 La primera prueba ejecuta el generador del plugin con datos ficticios de OMP y valida el XML contra el XSD de Crossref 5.4.0 incluido en `schemas/`. Cubre libros, capítulos, series, ISBN, idioma y metadatos inválidos. La segunda verifica la lectura de los informes de depósito. Las pruebas no requieren acceso a OMP ni credenciales de Crossref.
 
 El desarrollo y la revisión técnica contaron con apoyo de herramientas de IA.
+
+## Seguridad
+
+Reporta vulnerabilidades de forma privada mediante la pestaña [Security de GitHub](https://github.com/claudioborja/OMPBookDepositCrossref/security/advisories/new).

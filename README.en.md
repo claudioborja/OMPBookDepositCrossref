@@ -90,6 +90,8 @@ Captured with Playwright in OMP 3.5.0-7 using sample data. The screenshots show 
 2. Install the package from `dist/` through **Settings → Plugins**, or deploy its `OMPBookDepositCrossref` directory under `plugins/importexport/`. For a manual update, register the new version with the OMP upgrade mechanism and verify that the plugin appears under **Tools → Import/Export**.
 3. Open **OMP Book Deposit Crossref** as a press manager or site administrator.
 
+Version [1.4.0.1](https://github.com/claudioborja/OMPBookDepositCrossref/releases/tag/v1.4.0.1) includes the full GPL license text. It retains the code and compatibility of 1.4.0.0.
+
 Version [1.4.0.0](dist/OMPBookDepositCrossref-1.4.0.0.tar.gz) shares tracking capacity across presses and protects the import of earlier deposits.
 
 ## OMP compatibility matrix
@@ -164,3 +166,7 @@ php -d allow_url_fopen=0 tests/SubmissionReportTest.php
 The first test runs the plugin generator with fixture OMP records and checks its XML against the Crossref 5.4.0 XSD bundled in `schemas/`. It covers books, chapters, series, ISBNs, languages, and rejected metadata. The second test checks deposit report parsing. The tests require neither an OMP installation nor Crossref credentials.
 
 AI tools assisted with development and technical review.
+
+## Security
+
+Report vulnerabilities privately using [GitHub Security](https://github.com/claudioborja/OMPBookDepositCrossref/security/advisories/new).
